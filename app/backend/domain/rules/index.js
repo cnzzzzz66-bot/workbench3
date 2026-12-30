@@ -15,6 +15,7 @@ module.exports = {
   closingVoucher: require('./closingVoucher'),
   closure: require('./closure'),
   status: require('./status'),
+  verdict: require('./verdict'),
   exceptions: require('./exceptions'),
   cashflow: require('./cashflow'),
   costAttribution: require('./costAttribution'),

@@ -102,9 +102,10 @@
         "tests/frontend/statusPresentation.test.js",
         "tests/rules/config.test.js",
         "tests/rules/financeBoard.test.js",
-        "tests/rules/workerBook.test.js"
+        "tests/rules/workerBook.test.js",
+        "tests/rules/verdict.test.js"
       ],
-      "note": "group=done 表示已终结，exemptStates 表示免流程。凭证预演只查 flow.voucherAbsent 指定的状态和动作，凭证待办另用 todoGroups。草稿按 draftRank 分别选历史最高阶段和本轮活动阶段，同分取先读记录。活动阶段来自 draftPendingStatuses 和 draftExportedStatus，作废状态为 draftCancelledStatus。"
+      "note": "group=done 表示已终结，exemptStates 表示免流程。凭证预演只查 flow.voucherAbsent 指定的状态和动作，凭证待办另用 todoGroups。草稿按 draftRank 分别选历史最高阶段和本轮活动阶段，同分取先读记录。活动阶段来自 draftPendingStatuses 和 draftExportedStatus，作废状态为 draftCancelledStatus。verdict 小节（issue #26，2026-12-30）= 需处理/已终结/阻断/不可判定 的单一投影（domain/rules/verdict.js 读取，groupVerdict/blockingFlagCodes/chainBlockVerdict）"
     },
     {
       "key": "closure",

@@ -154,6 +154,7 @@ export default {
     };
     const titleOf = (r, c) => { if (c.format) return textCell(r, c); const cl = codeLabel(app.labels, c.key, valueOf(r, c)); return cl ? cl.title : textCell(r, c); };
     const needLabel = computed(() => (app.labels && app.labels.ui && app.labels.ui.needActionLabel) || '');
+    const needUndecidedLabel = computed(() => (app.labels && app.labels.ui && app.labels.ui.undecidedLabel) || '未判定');
     const countText = computed(() => {
       if (props.countText) return props.countText + (props.progressive && shown.value.length < sorted.value.length ? `（渲染中 ${shown.value.length}/${sorted.value.length}）` : '');
       if (props.progressive) return `共 ${props.rows.length} 条（全部显示）` + (shown.value.length < sorted.value.length ? `，渲染中 ${shown.value.length}/${sorted.value.length}` : '');
@@ -161,7 +162,7 @@ export default {
     });
 
     return { ...columns, ...selection, limit, active, scroller, shown, selSum,
-      keyOf, toggleSort, onRow, onLink, alignOf, textCell, titleOf, subOf, subParts, confTitle, noteOf, needLabel, countText, yuanText: yuan };
+      keyOf, toggleSort, onRow, onLink, alignOf, textCell, titleOf, subOf, subParts, confTitle, noteOf, needLabel, needUndecidedLabel, countText, yuanText: yuan };
   },
   template: `<div class="wb-table-wrap" :data-dense="dense ? '1' : null" :data-loading="loading ? '1' : null">
     <div class="wb-table-tools">
@@ -214,7 +215,7 @@ export default {
                 <FlagList v-else-if="c.type === 'flags'" :codes="valueOf(r, c)" />
                 <span v-else-if="c.type === 'conf' && valueOf(r, c)" class="wb-conf" :data-level="valueOf(r, c)" role="img"
                   :aria-label="confTitle(valueOf(r, c))" :title="confTitle(valueOf(r, c))"></span>
-                <Badge v-else-if="c.type === 'need'" v-show="valueOf(r, c)" :label="needLabel" :tone="valueOf(r, c) === 'blocked' ? 'danger' : 'warn'" />
+                <Badge v-else-if="c.type === 'need'" v-show="valueOf(r, c)" :label="valueOf(r, c) === 'unknown' ? needUndecidedLabel : needLabel" :tone="valueOf(r, c) === 'blocked' ? 'danger' : (valueOf(r, c) === 'unknown' ? 'muted' : 'warn')" />
                 <template v-else-if="c.type === 'title'">
                   <div class="wb-cell-main">{{ textCell(r, c) }}</div>
                   <div v-if="subParts(r, c).length" class="wb-cell-sub wb-docsub">

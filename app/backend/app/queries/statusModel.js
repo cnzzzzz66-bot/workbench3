@@ -183,6 +183,8 @@ function contexts() {
       const unbookedInvoiceCents = invoices.filter(i => !ivrByInv.has(i.id)).reduce((s, i) => s + (Number(i.totalCents) || 0), 0);
       ctx.deferred = { active: !!ctx.oa.invoiceShortDeferred, allocatedCents, remainingCents: Math.max(0, oaAmtC - allocatedCents), unbookedInvoiceCents };
       Object.assign(ctx, reader.evaluate(ctx));
+      // 2026-12-30（issue #26 口径收敛）：verdict 是状态视图之上的四值投影（done/wait/blocked/unknown），只加字段不改状态机。
+      ctx.verdict = N.verdict.ofDoc(ctx, R);
       list.push(ctx); byId.set(d.id, ctx);
     }
     return { list, byId };

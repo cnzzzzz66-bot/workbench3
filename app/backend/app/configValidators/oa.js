@@ -247,6 +247,36 @@ function p2VoucherTodo(c) {
   'status.json 凭证待办须唯一分组，状态须为已登记、非终态且不重复的待办');
 }
 
+/**
+ * verdict 单一判定入口配置（issue #26 口径收敛，2026-12-30）：
+ *   group→verdict 全覆盖；pending 的 todo 必须显式布尔；blockingFlagCodes 必须是配置里 blocking 的 flag；
+ *   chainBlockVerdict 覆盖 labels.json#chain 的全部 block 键。
+ */
+function p2Verdict(c) {
+  const r = c.rules;
+  const V = r.status && r.status.verdict;
+  req(V && typeof V === 'object', 'status.json#verdict 必填（verdict 单一判定入口）');
+  req(V.version === 'verdict-v1.0', 'status.json#verdict.version 必须为 verdict-v1.0');
+  const allowed = ['done', 'wait', 'blocked', 'unknown'];
+  req(allowed.includes(V.unknownVerdict), 'status.json#verdict.unknownVerdict 必须为 done/wait/blocked/unknown 之一');
+  req(V.groupVerdict && typeof V.groupVerdict === 'object', 'status.json#verdict.groupVerdict 必填');
+  req(V.groupVerdict.done === 'done', 'status.json#verdict.groupVerdict.done 必须为 done（终态优先，不得改判为需处理）');
+  for (const g of Object.values(V.groupVerdict)) req(allowed.includes(g), `status.json#verdict.groupVerdict 值「${g}」非法`);
+  for (const [k, s] of Object.entries(r.status.states || {})) {
+    req(V.groupVerdict[s.group], `status.json#verdict.groupVerdict 缺 group=${s.group}（states.${k}）`);
+    if (s.group === 'pending') req(s.todo === true || s.todo === false, `status.json#states.${k}.todo 必须显式布尔（verdict 投影依赖它）`);
+  }
+  const stm = (r.invoiceMatch || {}).sellerTaxMissing || {};
+  const blocking = new Set([r.oaAmount.blockCode]);
+  if (stm.behavior === 'block') { if (stm.flag) blocking.add(stm.flag); if (stm.candidateFlag) blocking.add(stm.candidateFlag); }
+  req(Array.isArray(V.blockingFlagCodes), 'status.json#verdict.blockingFlagCodes 必须为数组');
+  for (const f of V.blockingFlagCodes) req(blocking.has(f), `verdict.blockingFlagCodes「${f}」不是配置里 blocking 的 flag`);
+  const chainKeys = Object.keys((r.labels || {}).chain || {}).filter(k => k !== 'closed');
+  req(V.chainBlockVerdict && typeof V.chainBlockVerdict === 'object', 'status.json#verdict.chainBlockVerdict 必填');
+  for (const k of chainKeys) req(V.chainBlockVerdict[k], `verdict.chainBlockVerdict 缺 labels.chain 的 block 键 ${k}`);
+  for (const [k, v] of Object.entries(V.chainBlockVerdict)) req(['wait', 'blocked', 'unknown'].includes(v), `verdict.chainBlockVerdict.${k} 只能是 wait/blocked/unknown`);
+}
+
 function p2VoucherPrecheck(c) {
   const s = c.rules.status;
   const pair = s.flow?.voucherAbsent;
@@ -316,4 +346,4 @@ function p2TransferCandidates(c) {
   }
 }
 
-module.exports = { p2OaAmount, p2ProjectResolve, p2StatusExempt, p2VoucherTodo, p2VoucherPrecheck, p2DraftSelection, p2TransferCandidates, p2Identity, p2OaInterest, p2OaFlowLayout };
+module.exports = { p2OaAmount, p2ProjectResolve, p2StatusExempt, p2VoucherTodo, p2VoucherPrecheck, p2DraftSelection, p2TransferCandidates, p2Identity, p2OaInterest, p2OaFlowLayout, p2Verdict };

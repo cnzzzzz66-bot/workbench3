@@ -44,6 +44,9 @@ export function stepsOfRow(row, statusMeta = {}) {
   if (!row || typeof row !== 'object') return build([T, T, T, T]);
   const ch = row.chain;
   if (ch && typeof ch === 'object') {
+    // 2026-12-30（issue #26 口径收敛）：人工核实 / 结转等 chain.closed=true 的凭证已是闭环，
+    //   不再按 oa/yishui/writeback 三个布尔推成「待处理」「未闭环」（与 voucherQuery.chainOf / verdict 同口径）。
+    if (ch.closed === true) return VOUCHER_STEP_KEYS.map(key => ({ key, state: D }));
     // 2026-12-07：凭证进度回到 2.1 的三段（OA · 易税 · 回写），不再在中间插 NCC 段。
     // 2.1 口径见 workbench2/frontend/vouchers.html#chainCell：三段都是 chain 事实直读，
     //   true=✓(done) / false=○(todo) / null=—(skip 不适用)；不做状态码推演。
@@ -83,9 +86,17 @@ export function isTerminalStatus(code, statusMeta = {}) {
  * @param {object} row
  * @param {object} [statusMeta] /api/meta/labels#status（group=done 即已终结）
  * @param {(row:object)=>boolean} [hasBlockingFlag]
- * @returns {'blocked'|'wait'|null}
+ * @returns {'blocked'|'wait'|'unknown'|null}
  */
 export function needOfRow(row, statusMeta = {}, hasBlockingFlag = () => false) {
+  // 2026-12-30（issue #26 口径收敛）：后端 verdict 是单一判定入口；老接口没有 verdict 时走下面的 legacy 逻辑。
+  if (row && typeof row.verdict === 'string') {
+    const v = row.verdict;
+    if (v === 'done') return null;
+    if (v === 'blocked') return 'blocked';
+    if (v === 'wait') return 'wait';
+    return 'unknown';   // 不可判定不再静默当作「无需处理」
+  }
   const status = statusOfRow(row, statusMeta);
   if (status.terminal) return null;
   if ((!row?.chain && status.group === 'exception') || hasBlockingFlag(row)) return 'blocked';

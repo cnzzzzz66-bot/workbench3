@@ -105,6 +105,7 @@ function buildLabels(cfg) {
       blockedLabel: '已阻断',
       balancedLabel: '借贷平衡',
       needActionLabel: '需处理',
+      undecidedLabel: '未判定',
       tones: { blocked: 'danger', waiting: 'warn', done: 'ok', skip: 'muted' },
       // P4 三次修订（11-26 13:38）：形式发票（T0）销方为空 →「无销方（形式发票）」（invoice-match.json#formal.noSeller）
       formalInvoiceTypes: need(R.invoiceMatch.formal.invoiceTypes, 'invoice-match.json#formal.invoiceTypes').map(String),

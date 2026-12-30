@@ -14,7 +14,7 @@ import SeqLedger from '../components/SeqLedger.js';
 import DraftImprovePanel from '../components/DraftImprovePanel.js';
 
 const vno = r => `${codeText(app.labels, pick(r, 'book')) || pick(r, 'book') || ''} ${pick(r, 'fiscal_year', 'fiscalYear') || ''}-${pick(r, 'period') || ''} 第 ${pick(r, 'voucher_no', 'voucherNo') || '?'} 号`;
-const done = r => stepsOfRow(r, (app.labels && app.labels.status) || {}).every(s => s.state === 'done' || s.state === 'skip');
+const done = r => r.verdict ? r.verdict === 'done' : stepsOfRow(r, (app.labels && app.labels.status) || {}).every(s => s.state === 'done' || s.state === 'skip');
 const diffOf = r => { const d = pick(r, 'total_debit_cents', 'totalDebitCents', 'debitCents'); const c = pick(r, 'total_credit_cents', 'totalCreditCents', 'creditCents'); return d == null || c == null ? null : Number(d) - Number(c); };
 
 /* ── 凭证号断号（2026-12-14 用户第 2 条：接在「借贷不平」后面） ──

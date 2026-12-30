@@ -76,8 +76,10 @@ function live(r) {
   const a = sm.amountOf(r.id);
   const status = c ? c.status.status : r.processing_status;
   const statusView = c ? c.statusView : statusViewOf(status);
+  // 2026-12-30（issue #26）：verdict = statusView + 阻断标记的单一四值投影；无 ctx 的存量行也走同一入口。
+  const vd = c && c.verdict ? c.verdict : N.verdict.ofDoc({ status: { status } }, rt().R);
   return {
-    status, statusView,
+    status, statusView, verdict: vd.verdict, verdictCode: vd.code,
     nextAction: c ? (c.status.nextAction || null) : (r.next_action || null),
     // 需票且未补票时取 3.0 判定动作；否则沿用存量（2.1 里 not_applicable 等人工结论只存在这一列）
     missingAction: c && c.oa.missingAction ? c.oa.missingAction : r.missing_action,
@@ -104,6 +106,9 @@ function summary(opt = {}) {
   const scoped = project ? docs.filter(d => d.project === project) : docs;
   const byStatus = {};
   for (const d of scoped) byStatus[d.L.status] = (byStatus[d.L.status] || 0) + 1;
+  // 2026-12-30：需处理/已终结/阻断/不可判定 的计数——由 verdict 单一入口派生（含 exception；不再手写状态键求和）。
+  const byVerdict = { wait: 0, blocked: 0, done: 0, unknown: 0 };
+  for (const d of scoped) byVerdict[d.L.verdict] = (byVerdict[d.L.verdict] || 0) + 1;
   const pj = new Map();
   for (const d of docs) {
     const k = d.project; const x = pj.get(k) || { project: k, total: 0, closed: 0, na: 0 };
@@ -125,7 +130,8 @@ function summary(opt = {}) {
     waitingWriteback: byStatus.waiting_writeback || 0, closed: byStatus.closed || 0, notApplicable: byStatus.not_applicable || 0,
     noAction: byStatus.no_action || 0, fresh: byStatus.new || 0,
   };
-  counts.pending = scoped.filter(d => d.L.statusView.todo).length;
+  counts.byVerdict = byVerdict;
+  counts.pending = byVerdict.wait + byVerdict.blocked;
   return {
     project,
     total: Object.values(byStatus).reduce((s, n) => s + n, 0),
@@ -229,7 +235,7 @@ function todos(opt = {}) {
       flowSideLabel: flowSideOf(r.process_type, r.applicant, me) === 'mine' ? '我发起的' : (flowSideOf(r.process_type, r.applicant, me) === 'received' ? '我接收的' : null),
       amountCents: r.L.amountCents, amountSource: r.L.amountSource, flags: r.L.amountFlags || [],
       completedAt: r.completed_at, businessDate: r.business_date,
-      status: r.L.status, statusView: r.L.statusView, statusLabel: s.label || r.L.status,
+      status: r.L.status, statusView: r.L.statusView, verdict: r.L.verdict, verdictCode: r.L.verdictCode, statusLabel: s.label || r.L.status,
       nextAction: r.L.nextAction || null, nextActionLabel: (act[r.L.nextAction] || {}).label || null,
       missingAction: r.L.missingAction, missingActionLabel: am ? am.label : null,
       invoiceCount: invCnt[r.id] || 0, voucherCount: vchCnt[r.id] || 0, exceptionCount: r.L.statusView.terminal ? 0 : (exc.get(String(r.id)) || 0),

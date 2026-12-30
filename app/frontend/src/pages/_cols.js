@@ -35,7 +35,7 @@ export const col = {
     // 2026-12-23：统一走 needOfRow —— 已终结（已闭环/无需处理）不再显示「需处理」，
     //   避免残留阻断标记（如历史 oa_amount_unsourced）与状态列「无需处理」自相矛盾。
     get: rowNeed,
-    sortValue: r => { const v = rowNeed(r); return v === 'blocked' ? 2 : (v === 'wait' ? 1 : 0); },
+    sortValue: r => { const v = rowNeed(r); return v === 'blocked' ? 3 : (v === 'wait' ? 2 : (v === 'unknown' ? 1 : 0)); },
     ...o,
   }),
 };

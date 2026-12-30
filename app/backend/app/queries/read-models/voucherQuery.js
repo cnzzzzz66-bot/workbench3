@@ -6,6 +6,7 @@ const { all, get } = require('../support/db');
 const cfg = require('../support/config');
 const labels = require('../support/rules').labels;
 const { keywordClause } = require('../searchSql');
+const N = require('../../../domain/rules');
 
 function paging(q = {}) {
   const page = Math.max(1, Number(q.page) || 1);
@@ -481,6 +482,7 @@ function vouchers(q = {}) {
     ORDER BY v.period DESC, v.voucher_no DESC, v.id DESC LIMIT ? OFFSET ?`,
   [...YS_SUBMITTED, ...YS_SUBMITTED, ...args, limit, offset]);
 
+  const R = cfg.load().rules;
   return {
     total, page, pageSize,
     items: items.map(v => {
@@ -496,6 +498,7 @@ function vouchers(q = {}) {
         inv_total_cents: v.inv_total,
         need_inv_cents: needInvoiceCentsOfConcat(v.debit_lines),
       }), role, closingVoucher.classifyConcat(v.all_lines));
+      const vd = N.verdict.ofVoucher({ chain }, R);
 
       return {
         ...v,
@@ -507,6 +510,8 @@ function vouchers(q = {}) {
         firstAux: mergeAux(Array.isArray(aux) ? aux : (aux ? [String(aux)] : []),
           Array.isArray(team) ? team : (team ? [String(team)] : [])),
         chain,
+        verdict: vd.verdict,
+        verdictCode: vd.code,
       };
     }),
   };
@@ -623,6 +628,28 @@ function voucherDetail(idOrPk) {
   // 占用合计（不是单据金额合计）：同一张单挂在多张凭证上时，只有 alloc 才算本凭证的
   const docsSumCents = docs.reduce((s, d) => s + Number(d.alloc_cents || 0), 0);
   const docsDiffCents = docs.length ? Number(v.debit_cents || 0) - docsSumCents : null;
+  const chain = chainOf({
+    oa_count: docs.length, oa_exempt: v.oa_exempt,
+    debit_cents: v.debit_cents, oa_gap_cents: v.oa_gap_cents,
+    // 人工核实闭环（0015）：详情是手工拼对象的，漏传就等于这条标记不生效
+    manual_closed: v.manual_closed,
+    manual_close_note: v.manual_close_note,
+    manual_close_by: v.manual_close_by,
+    manual_close_at: v.manual_close_at,
+    oa_alloc: docsSumCents,
+    // 票数按易税「逻辑行」算，与列表同一段 SQL（2026-11-13 统一口径）
+    inv_n: invCounts.n,
+    inv_sub: invCounts.sub,
+    inv_wb: invCounts.wb,
+    inv_total_cents: invoices.reduce((s, i) => s + (Number(i.total_cents || 0) > 0 ? Number(i.total_cents) : 0), 0),
+    need_inv_cents: needInvoiceCentsOfLines(lines),
+    // 2026-12-10（方案 A）：详情不另跑子查询，直接用发票行现算：有票停在易税 15 且
+    //   期间/号不是本凭证 → 与列表 rewrite15 同口径，前端出「重新回写」按钮。
+    rewrite15: invoices.some(i => Number(i.ys15_stale) > 0) ? 1 : 0,
+    posting_status: v.posting_status,
+    line_count: v.line_count, real_line_count: (lines || []).length,
+  }, role, closingVoucher.classify(lines));
+  const vd = N.verdict.ofVoucher({ chain }, cfg.load().rules);
 
   return {
     id: v.id, pkVoucher: v.pk_voucher, book: v.book, fiscalYear: v.fiscal_year, period: v.period,
@@ -636,27 +663,7 @@ function voucherDetail(idOrPk) {
     oaExempt: Number(v.oa_exempt || 0) === 1, oaExemptNote: v.oa_exempt_note || null,
     lines, docs, invoices, binds, history, role,
     docsSumCents, docsDiffCents,
-    chain: chainOf({
-      oa_count: docs.length, oa_exempt: v.oa_exempt,
-      debit_cents: v.debit_cents, oa_gap_cents: v.oa_gap_cents,
-      // 人工核实闭环（0015）：详情是手工拼对象的，漏传就等于这条标记不生效
-      manual_closed: v.manual_closed,
-      manual_close_note: v.manual_close_note,
-      manual_close_by: v.manual_close_by,
-      manual_close_at: v.manual_close_at,
-      oa_alloc: docsSumCents,
-      // 票数按易税「逻辑行」算，与列表同一段 SQL（2026-11-13 统一口径）
-      inv_n: invCounts.n,
-      inv_sub: invCounts.sub,
-      inv_wb: invCounts.wb,
-      inv_total_cents: invoices.reduce((s, i) => s + (Number(i.total_cents || 0) > 0 ? Number(i.total_cents) : 0), 0),
-      need_inv_cents: needInvoiceCentsOfLines(lines),
-      // 2026-12-10（方案 A）：详情不另跑子查询，直接用发票行现算：有票停在易税 15 且
-      //   期间/号不是本凭证 → 与列表 rewrite15 同口径，前端出「重新回写」按钮。
-      rewrite15: invoices.some(i => Number(i.ys15_stale) > 0) ? 1 : 0,
-      posting_status: v.posting_status,
-      line_count: v.line_count, real_line_count: (lines || []).length,
-    }, role, closingVoucher.classify(lines)),
+    chain, verdict: vd.verdict, verdictCode: vd.code,
   };
 }
 

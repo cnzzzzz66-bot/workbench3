@@ -252,6 +252,8 @@ function build(cfg, db) {
     // 2026-12-23 统一守卫（与 workbench.live / 前端 needOfRow 同口径）：已终结（group=done）单据不再挂
     //   原因/阻断标记 —— 否则历史残留（如 oa_amount_unsourced）会让「已闭环/无需处理」的单据继续出现在待办与异常里。
     const { status: st = null, statusView = reader.viewOf(null), exceptions = [], activeExceptions = [] } = result || {};
+    // 2026-12-30（issue #26）：verdict 是 statusView 之上的四值投影（done/wait/blocked/unknown），与 statusModel 同一纯函数。
+    const verdictInfo = st ? N.verdict.ofDoc({ status: st, oa: (ctx && ctx.oa) || {} }, R) : { verdict: 'unknown', code: 'no_ctx' };
     const terminal = statusView.terminal;
     const keys = new Set();
     if (inScope && !terminal && !amt3.get(d.id).ok) { put('oa_amount_unsourced', docItem(d, amt3.get(d.id).reason)); keys.add('oa_amount_unsourced'); }
@@ -271,7 +273,7 @@ function build(cfg, db) {
       }
       for (const v of vouByOa.get(d.id) || []) if ((vouState.get(v.id) || {}).blocked) keys.add('voucher_unbalanced');
     }
-    docState.set(d.id, { status: st ? st.status : null, statusView, nextAction: st ? st.nextAction : null,
+    docState.set(d.id, { status: st ? st.status : null, statusView, verdict: verdictInfo.verdict, verdictCode: verdictInfo.code, nextAction: st ? st.nextAction : null,
       closure: (ctx && ctx.closure) || null, rawExceptions: exceptions, exceptions: activeExceptions,
       error, inScope, reasonKeys: [...keys], amount: amt3.get(d.id) });
   }

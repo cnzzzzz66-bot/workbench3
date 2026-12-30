@@ -311,5 +311,27 @@
         "new"
       ]
     }
-  ]
+  ],
+  "verdict": {
+    "version": "verdict-v1.0",
+    "note": "issue #26 口径收敛（2026-12-30）：需处理 / 已终结 / 阻断 / 不可判定 的单一投影。verdict 只是 status.compute 状态码的投影，不改变状态机；分组映射、阻断标记白名单、凭证链 block 的严重度都在这里配置（domain/rules/verdict.js 读取）。",
+    "groupVerdict": {
+      "done": "done",
+      "pending": "wait",
+      "exception": "blocked"
+    },
+    "unknownVerdict": "unknown",
+    "blockingFlagCodes": [
+      "oa_amount_unsourced",
+      "seller_tax_pending",
+      "candidate_seller_tax_pending"
+    ],
+    "chainBlockVerdict": {
+      "oa": "wait",
+      "invoice": "wait",
+      "yishui": "wait",
+      "writeback": "wait",
+      "mislink": "blocked"
+    }
+  }
 }
