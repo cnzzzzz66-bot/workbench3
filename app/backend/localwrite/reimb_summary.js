@@ -553,7 +553,7 @@ function amountOfTitle(title) {
 /**
  * 规则清单之外、我已审批但未结束的报销单 —— 用来提示「还有个没在管的项目有单」。
  * 数据源 data/oa_myflow.json（tools/fetch_oa_myflow.js 抓：mydoc=approved/create），
- * 纯本地文件读，不连 OA。口径与 rules.todoSource 一致：排除中润/策振、跳过汇总单与携程。
+ * 纯本地文件读，不连 OA。口径与 rules.todoSource 一致：排除合作方甲/合作方乙、跳过汇总单与携程。
  */
 function otherPending(st) {
   let rows = [];
@@ -573,7 +573,7 @@ function otherPending(st) {
     if (!/报销/.test(title)) continue;
     if (/汇总/.test(title)) continue;                 // 汇总单本身
     if (/携程/.test(title)) continue;                 // 携程不参与汇总
-    if (/中润|策振/.test(title)) continue;            // 历史项目
+    if (/合作方甲|合作方乙/.test(title)) continue;            // 历史项目
     if (offWords.some(w => title.includes(w))) continue; // 停用项目（示例电力主体，不由本人处理）
     if (String(r.status || '') !== '待审') continue;   // 未结束
     if (String(r.mydoc || '') !== 'approved') continue; // 我已审批

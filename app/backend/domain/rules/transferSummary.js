@@ -4,7 +4,7 @@
  *
  * 摘要 = 项目简称 + 期间（月份 / X季度）+ 事由，例如：
  *   松岭10月社保 ／ 梅园10月社保 ／ 枫林43MW10月社保
- *   松岭9月工资 ／ 松岭9月派遣工工资（示例茗和那份工资单）
+ *   松岭9月工资 ／ 松岭9月派遣工工资（示例劳务那份工资单）
  *   松岭3季度燃油及高速费（表头写明「X季度」时用季度，否则退回月份）
  *   松岭9月车辆租赁费 ／ 松岭9月携程差旅费
  *
@@ -55,7 +55,7 @@ function reasonOf(row) {
   const type = row && row.type;
   const detail = (row && row.detail) || {};
   if (type === 'SBFL') return '社保';
-  if (type === 'GZ') return /茗和/.test(String(detail.file || '')) ? '派遣工工资' : '工资';
+  if (type === 'GZ') return /示例劳务/.test(String(detail.file || '')) ? '派遣工工资' : '工资';
   if (type === 'FUEL') return '燃油及高速费';
   if (type === 'LEASE') return '车辆租赁费';
   if (type === 'XCC') return '携程差旅费';

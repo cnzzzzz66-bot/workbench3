@@ -147,7 +147,7 @@ function yuan(cents) { return (Number(cents || 0) / 100).toFixed(2); }
  *
  * 为什么不用旧规则「纯 YYYYMMDD + 001」：票号由人随手填、与易税历史票撞号，
  * 建票脚本按票号命中即复用（existed=true），会把别的账簿/金额的票当成新票登记
- * （2026-12-16 竹溪 180 元票撞上文安 86000 元票，就是这么来的）。
+ * （2026-12-16 竹溪 180 元票撞上示例项目 86000 元票，就是这么来的）。
  */
 const NO_CHARS = 'ID0001';   // base34：去 I/O，避免手抄混淆
 function noCheck(base) {
@@ -264,7 +264,7 @@ async function createOneForRef(ref, item, date, code, operator) {
     throw err('YISHUI_MANUAL_FAILED', `易税录入没成功（${amountText} 元）：` + ((ys && ys.error) || '未知原因'));
   }
   // 审计修正：脚本按票号查重命中即复用旧票（existed=true）。freeNo 已保证该号未占用，
-  // 出现 existed 说明查重失效或并发撞号——绝不能把别人的票登记成本单据的票（竹溪 180→文安 86000 事故）。
+  // 出现 existed 说明查重失效或并发撞号——绝不能把别人的票登记成本单据的票（竹溪 180→示例项目 86000 事故）。
   if (ys.steps && ys.steps.existed) {
     throw err('INVOICE_NO_TAKEN',
       `票号 ${no} 在易税已存在（脚本复用了旧票，未新建）：已停止登记，避免把别人的票挂到本单据；请重试换新号`);

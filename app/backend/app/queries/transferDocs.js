@@ -124,7 +124,7 @@ function build(opt = {}) {
         const cache = path.join(dataDir, 'oa_payroll', path.basename(f.file).replace(/\.pdf$/i, '.json'));
         const j = readJsonSafe(cache, null);
         if (!j) continue;
-        const isLabor = /茗和/.test(f.name || '');
+        const isLabor = /示例劳务/.test(f.name || '');
         // 2027-01-02 用户反馈：OCR 把窄单位列折成多行（如「梅园」「新岭」「农林」三行，金额在最后一行），
         // 逐行 push 会把碎片当独立单位——「梅园」「新岭」命中词典但金额为空（主视图显示 ¥--），
         // 其余碎片 unmatched。合并：无金额的碎片行作为前缀拼到下一个有金额行；表尾无金额碎片丢弃。
@@ -165,7 +165,7 @@ function build(opt = {}) {
 
   /**
    * 单据的展开行：有表格缓存就解析表格；工资单读 OCR 缓存；
-   * 都没有（携程对公/差旅/中润工资单等标题自带项目名的单据）→ 用「标题」当唯一一行做单据级判定，
+   * 都没有（携程对公/差旅/合作方甲工资单等标题自带项目名的单据）→ 用「标题」当唯一一行做单据级判定，
    * 否则这些单据会既进不了板块也不进待判，等于又静默消失一次（这正是 P10 要修的病）。
    */
   const rowsFor = (doc) => {
@@ -405,10 +405,10 @@ function build(opt = {}) {
       const hasBookRows = doc.rows.some(r => r.kind === 'book' && r.boardKey);
       const hasPendingRow = doc.rows.some(r => r.kind === 'pending');
       const first = doc.rows.find(r => r.kind === 'pending');
-      // 单据级判定：全行被排除（电力/机关）→ 不进任何板块也不进待判；有一行判不出或命中中润/策振 → 待判
+      // 单据级判定：全行被排除（电力/机关）→ 不进任何板块也不进待判；有一行判不出或命中合作方甲/合作方乙 → 待判
       if (hasPendingRow && !hasBookRows) {
-        // 2027-01-02 用户裁决：中润/策振（zrcz_pending）不需要显示，不进待处理队列（也不显示在页面）
-        if (first.reason === 'zrcz_pending') continue;
+        // 2027-01-02 用户裁决：合作方甲/合作方乙（partner_pending）不需要显示，不进待处理队列（也不显示在页面）
+        if (first.reason === 'partner_pending') continue;
         pending.push({
           docKey: doc.docKey, source: doc.source, docNo: doc.docNo, title: doc.title, createTime: doc.createTime, commDate: doc.commDate || null,
           type: doc.type, typeLabel: doc.typeLabel, period: doc.period,

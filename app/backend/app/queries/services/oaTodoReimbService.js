@@ -5,12 +5,12 @@ const fetch = require('../support/deny').fetch;
  * OA「我的待办」里的报销流程（v2.1.57，2026-11-13 用户第 45 条）
  *
  * 用户原话：「在汇总里边显示，目前在我的待办中的项目报销流程（不是上边4个项目也要显示，
- *   剔除中润、策振），方便比对发起的汇总是否有遗漏，可以在汇总后，把这些流程已汇总、
+ *   剔除合作方甲、合作方乙），方便比对发起的汇总是否有遗漏，可以在汇总后，把这些流程已汇总、
  *   未汇总的单据做个标记」。
  *
  * 三件事：
  *   1) 抓：OA 待办 portlet（`kmReviewMainPortlet.do?method=listPortlet&myFlow=approval`），
- *      只留标题含「报销」的流程；命中去重名单（默认 中润 / 策振）的整条剔除，但保留计数；
+ *      只留标题含「报销」的流程；命中去重名单（默认 合作方甲 / 合作方乙）的整条剔除，但保留计数；
  *      非四账簿项目照样列出（南区示例、示例客户D那些），就是要让用户看见"别的项目还有单没汇总"。
  *   2) 补单号：待办列表只有 fdId / 标题，没有单据编号；汇总排除要按编号，所以逐条取详情页
  *      `name="fdNumber"`。只对筛完的十几条取，不碰全量。
@@ -43,7 +43,7 @@ function cfg() {
   return {
     url: t.url || '/km/review/km_review_main/kmReviewMainPortlet.do?method=listPortlet&rowsize=500&myFlow=approval&scope=no',
     keyword: t.keyword || '报销',
-    exclude: Array.isArray(t.exclude) ? t.exclude : ['中润', '策振'],
+    exclude: Array.isArray(t.exclude) ? t.exclude : ['合作方甲', '合作方乙'],
     skipTitle,
     detailLimit: Number(t.detailLimit || 40),
     maxAgeMinutes: Number(t.maxAgeMinutes || 30),
@@ -54,7 +54,7 @@ function cfg() {
  * 单据类型级剔除（v2.1.58 用户第 46 条）：
  *  - 「汇总」命中的是「费用报销汇总单」本身，它已经是汇总的结果，不该跟子单混在一张表里；
  *  - 「携程」差旅按业务口径不并入汇总（车辆类规则里也写着「不含携程、安措费」）。
- * 这两类是**不参与汇总**，与 exclude（中润/策振：整条业务都不看）不是一回事，分开计数好让人核对。
+ * 这两类是**不参与汇总**，与 exclude（合作方甲/合作方乙：整条业务都不看）不是一回事，分开计数好让人核对。
  */
 const DEFAULT_SKIP_TITLE = [
   { keyword: '汇总', label: '汇总单本身' },

@@ -3,7 +3,7 @@
  * 3.0 原生：下载「我的沟通」帖子的附件（只读 OA + 本地写缓存）
  *
  * 背景（2027-01-02 用户裁决 A+B）：沟通抓取原先只存列表，附件 manifest 是 legacy 时代
- * 手工补的（只有 4 条旧工资单）——「11月份工资结算汇总单-茗和」这类 GZ 沟通帖没有附件
+ * 手工补的（只有 4 条旧工资单）——「11月份工资结算汇总单-示例劳务」这类 GZ 沟通帖没有附件
  * 就没有 OCR 明细行，聚合层只能拿标题当唯一行，判不出项目 → 卡死在待判。
  * 沟通帖附件区是服务端渲染的 upload_list_tr 静态 HTML（fetchers/oa/comm.js#parseAttachments
  * 带 --att 时已把 [{name, fileId}] 写进 oa_comm.json 的 rows[].attachments），所以这里

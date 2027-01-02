@@ -11,7 +11,7 @@
     "withdrawn": "撤回|驳回",
     "socialHeader": "合计|单位名称",
     "payrollFile": "工资结算汇总单",
-    "laborFile": "茗和",
+    "laborFile": "示例劳务",
     "payrollHeader": "^(金额|序号|岗位工资|人数合计|结算员|合计)$",
     "travelTitle": "-([^-\\d]+(?:部|机关|中心|分公司)(?:\\([^)]*\\))?)-([\\d,.]+)元",
     "travelDepartment": "部|机关",

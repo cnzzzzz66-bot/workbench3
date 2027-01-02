@@ -193,7 +193,7 @@ function cleanOrgName(v) {
  * 开票申请表「合同对方（甲方）」兜底来源（2026-12-18）：
  * OA 开票申请表详情不含「合同对方名称」字段（party_b 全库为空），松岭靠
  * invoice.json#counterpartyByBook 按账簿写死兜住；梅园新岭同一账簿下甲方按合同有两个
- * （福建海西金融租赁 / 富鸿资本(湖南)融资租赁），不能按账簿写死。
+ * （示例金融租赁 / 示例融资租赁），不能按账簿写死。
  * 易税开票申请匹配（v3_yishui_billing.oa_id）自带 buyer_name（甲方 partyaName），
  * 按单据 id 取，非开票单直接返回 null，不猜不查。
  */

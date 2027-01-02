@@ -141,7 +141,7 @@ function payrollRows() {
     const mm = fn.match(/^(\d{1,2})月份/);
     if (!mm) continue;
     let j; try { j = JSON.parse(fs.readFileSync(path.join(dir, fn), 'utf8')); } catch (e) { continue; }
-    const isLabor = /茗和/.test(fn);
+    const isLabor = /示例劳务/.test(fn);
     for (const r of (j && j.rows) || []) {
       const unit = String(r.unit || '').trim();
       if (!unit || /^(金额|序号|岗位工资|人数合计|结算员|合计)$/.test(unit)) continue;

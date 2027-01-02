@@ -10,7 +10,7 @@
  *   1 枫林 490MW / 升压站                              → excluded:power（不显示，只计数）
  *   2 示例建工四账簿（松岭/梅园/枫林43MW/竹溪）             → book（可发起）
  *     ⚠ 带【电力】/[电力] 标记的竹溪行属电力板块，必须在 2 之前判掉
- *   3 中润 / 策振                                      → pending:zrcz（进待判，用户裁决不进待发转账）
+ *   3 合作方甲 / 合作方乙                                      → pending:partner（进待判，用户裁决不进待发转账）
  *   4 机关行（二分机关/电力机关/行政管理部）            → excluded:org（不显示，只计数）
  *   5 电力板块 26 个项目                               → excluded:power（用户裁决不显示）
  *   6 其余                                             → pending（待判，如「示例枫林项目部」）
@@ -47,7 +47,7 @@ function compile(cfg) {
 
 /**
  * 归一化标题（去重 D1 用）：去【撤回-重新审批】类前缀、【易税】类标记、空白、空括号、逗号，转小写。
- * 只做字面归一，不做同义词/错字纠正——错字（云谋/元谋、伊型/伊犁）在词典里各自列明，避免把不同材料并成一条。
+ * 只做字面归一，不做同义词/错字纠正——错字（错写变体与正确写法）在词典里各自列明，避免把不同材料并成一条。
  */
 function normalizeTitle(s, C) {
   let t = String(s == null ? '' : s).replace(/<[^>]+>/g, ' ');
@@ -111,9 +111,9 @@ function classifyName(name, cfg) {
     return { kind: 'book', boardKey: b.key, boardLabel: b.label, reason: 'keyword' };
   }
 
-  // 3) 中润 / 策振 → 待判（用户裁决：不进待发转账）
+  // 3) 合作方甲 / 合作方乙 → 待判（用户裁决：不进待发转账）
   for (const g of C.pending) {
-    if (g.re && g.re.test(t)) return { kind: 'pending', boardKey: g.key, boardLabel: g.label, reason: 'zrcz_pending' };
+    if (g.re && g.re.test(t)) return { kind: 'pending', boardKey: g.key, boardLabel: g.label, reason: 'partner_pending' };
   }
 
   // 4) 机关行：不是项目

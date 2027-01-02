@@ -6,7 +6,7 @@
  * 口径逐字照搬，只把 IO 剥离到 backend/fetchers/oa/build_candidates.js：
  *   1. 社保分流情况表 SBFL        金额 = 该行「费用合计」；明细 = 各险种
  *   2. 工资结算汇总单（集团机关）   金额 = 「实发金额」
- *   3. 工资结算汇总单（示例茗和）   金额 = round(实发 × 1.0404, 2) + 个税
+ *   3. 工资结算汇总单（示例劳务）   金额 = round(实发 × 1.0404, 2) + 个税
  *   4. 车辆燃油及高速费用统计表    金额 = 该行「消费共计」
  *   5. 车辆租赁费结算汇总表        金额 = 该行「金额」
  *   6. 差旅费用报销单 CLFYBX(YS)   金额 = 报销单总额（项目归属需人工确认）
@@ -275,7 +275,7 @@ function computeCandidates(opt = {}) {
     }
   }
 
-  // ============ 2/3. 工资单（集团机关 + 示例茗和） ============
+  // ============ 2/3. 工资单（集团机关 + 示例劳务） ============
   if (opt.manifest) {
     for (const doc of opt.manifest) {
       const pdfs = (doc.files || []).filter((f) => f.file && /\.pdf$/i.test(f.file) && patterns.payrollFile.test(f.name || ''));
@@ -298,7 +298,7 @@ function computeCandidates(opt = {}) {
             id: `GZ|${doc.docNumber}|${p.key}|${path.basename(f.file)}`,
             sourceType: isLabor ? 'GZ-LABOR' : 'GZ',
             sourceDoc: doc.docNumber,
-            sourceUnit: isLabor ? '示例茗和（劳务）' : '集团机关',
+            sourceUnit: isLabor ? '示例劳务（劳务）' : '集团机关',
             sourceCreate: doc.createTime, sourceFile: f.file,
             period, project: p.key, projectLabel: p.label, projectRowName: row.unit,
             kind: kinds.salary.label,
@@ -429,7 +429,7 @@ function computeCandidates(opt = {}) {
     generatedAt: opt.generatedAt || new Date().toLocaleString('sv-SE'),
     since,
     skipPeriods: [...SKIP],
-    sources: ['社保分流表 SBFL', '工资单（集团机关/示例茗和）', '车辆燃油 CLRYJGSFTJB', '车辆租赁 CLZLFYHZ', '差旅报销单 CLFYBX', '携程对公差旅 XCCLRZBX'],
+    sources: ['社保分流表 SBFL', '工资单（集团机关/示例劳务）', '车辆燃油 CLRYJGSFTJB', '车辆租赁 CLZLFYHZ', '差旅报销单 CLFYBX', '携程对公差旅 XCCLRZBX'],
     projectScope: rules.projects.map((p) => p.label),
     counts: {
       items: items.length,
@@ -460,7 +460,7 @@ function renderPreviewMd(out) {
   md.push('|---|---:|---:|---:|---:|---:|');
   const byType = {};
   items.forEach((i) => { (byType[i.sourceType] = byType[i.sourceType] || []).push(i); });
-  const TYPE_LABEL = { SBFL: '社保', GZ: '工资（集团机关）', 'GZ-LABOR': '工资（示例茗和·劳务）', FUEL: '车辆燃油及高速费', LEASE: '车辆租赁费', TRAVEL: '差旅费', XCC: '携程对公差旅' };
+  const TYPE_LABEL = { SBFL: '社保', GZ: '工资（集团机关）', 'GZ-LABOR': '工资（示例劳务·劳务）', FUEL: '车辆燃油及高速费', LEASE: '车辆租赁费', TRAVEL: '差旅费', XCC: '携程对公差旅' };
   for (const k of Object.keys(byType)) {
     const a = byType[k];
     md.push(`| ${TYPE_LABEL[k] || k} | ${a.length} | ${a.filter((x) => !x.alreadyIssued).length} | ${a.filter((x) => x.alreadyIssued && x.alreadyIssued.mode === 'exact').length} | ${a.filter((x) => x.alreadyIssued && x.alreadyIssued.mode === 'suspect').length} | ${yuan(sum(a.filter((x) => !x.alreadyIssued)))} |`);

@@ -102,7 +102,7 @@ function liveSubjectPk(book, code) {
 /**
  * 缓存回写是「加速」不是「必需」：3.0 的校验/预检跑在只读查询层（support/db 的 run 直接抛 READ_ONLY），
  * 这里把缓存写失败吞掉即可 —— 报文/PK 照常返回，下次仍能从 skill 或现查拿到。
- * 2026-12-18：生成 799（海西金租首次出现、仅在 skill 档案里）时 validateLines → cacheAux → 拒绝 db.run，
+ * 2026-12-18：生成 799（示例金租首次出现、仅在 skill 档案里）时 validateLines → cacheAux → 拒绝 db.run，
  * 整单生成 403；只读路径不该因写缓存失败而失败。（可写路径如 localwrite/aux_lookup 仍正常落缓存）
  */
 function tryCacheWrite(fn) {

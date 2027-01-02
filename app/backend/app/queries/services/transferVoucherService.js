@@ -5,7 +5,7 @@
  * 背景：转账通知单（ZZTZD…）发起时只产生 OA 草稿与单据编号；流程走完后单据被抓进
  * oa_document（process_type='transfer'，fd_id = transfer_batch_item.draft_no）。
  * 用户要求：① 发起后就能在待发转账里直接「生成凭证」；② 单据抓到后自动与 NCC 凭证关联；
- * ③ 模板取自松岭/竹溪历史凭证（社保/工资/茗和工资/车辆燃油/高速费/携程差旅）。
+ * ③ 模板取自松岭/竹溪历史凭证（社保/工资/示例劳务工资/车辆燃油/高速费/携程差旅）。
  *
  * 设计取舍：
  *   - 只对**本期范围内账簿**（books.json → inScope：松岭/竹溪/梅园/枫林43MW）生成草稿；
@@ -297,7 +297,7 @@ function planOne(item, batch, cands) {
   else if (!bi || !bi.inScope) blockers.push({ code: 'book_out_of_scope', message: `「${(bi && bi.label) || item.project_label}」账簿未纳入本期范围（见 config/books.json 的 inScope），不生成凭证` });
 
   const tpl = classify(item);
-  if (!tpl) blockers.push({ code: 'template_unmatched', message: `款项类别/摘要未命中模板（社保、工资、茗和工资、车辆燃油、高速费、携程差旅）：${item.summary || ''}` });
+  if (!tpl) blockers.push({ code: 'template_unmatched', message: `款项类别/摘要未命中模板（社保、工资、示例劳务工资、车辆燃油、高速费、携程差旅）：${item.summary || ''}` });
   if (!Number(item.amount_cents)) blockers.push({ code: 'amount_missing', message: '该行没有金额' });
 
   let exist = null;
