@@ -12,7 +12,7 @@
 | 目录 | 说明 |
 |---|---|
 | `app/backend/` | 分层后端：规则参数层 → 纯函数规则 → 配置校验 → 只读查询 → 动作注册表 → 外部写网关 → 本地写入 → 抓取 → 调度 → API |
-| `app/frontend/` | Vue 3 页面与组件（17 个页面，无构建） |
+| `app/frontend/` | Vue 3 页面与组件（13 个页面，另 4 个共用模块 `_page` / `_cols` / `_detail` / `_facets`，无构建；OA 流程页内含 9 个页签） |
 | `app/db/migrations/` | 表结构迁移 SQL，含 0029 上传待办表 |
 | `app/config/` | 规则与口径 JSON（唯一来源，新规则须在 `rules-manifest.json` 登记） |
 | `app/tools/` | 检查 / 审计 / 生成工具（`check_rules`、`check`、`gen_rules_doc` 等） |
