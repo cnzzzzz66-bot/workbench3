@@ -82,6 +82,12 @@ const RULE_FILES = {
   oaFlowLayout: 'rules/oa-flow-layout.json',
   // 2026-12-27：凭证草稿人工切换口径（转账增减/材料样式/借款内行外埠/甲方代付）
   voucherSwitch: 'rules/voucher-switch.json',
+  // 2026-12-31：OA 流程「豁免」页签（未完结流程按单号抓进工作台；单号格式/流程状态正则/抓取超时）
+  oaWaiver: 'rules/oa-waiver.json',
+  // 2026-12-31：OA 流程「经办人甲」页签（勾选经办人甲零星报销单 → 发票明细 ×1.5 倒推单价 → 发起开票申请表）
+  oaOperatorA: 'rules/oa-operator_a.json',
+  // 2026-12-31 晚：OA 流程「备用金补足」页签（与经办人甲同构：勾选凭证 → 预览 → 发起备用金补足表，暂存草稿箱）
+  oaReserve: 'rules/oa-reserve.json',
 };
 const TEMPLATE_NAMES = ['expense_invoice', 'invoice', 'loan', 'material_purchase', 'payment_invoice', 'receipt', 'subcontract_settlement', 'transfer'];
 

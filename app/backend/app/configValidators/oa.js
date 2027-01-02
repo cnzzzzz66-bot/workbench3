@@ -346,4 +346,126 @@ function p2TransferCandidates(c) {
   }
 }
 
-module.exports = { p2OaAmount, p2ProjectResolve, p2StatusExempt, p2VoucherTodo, p2VoucherPrecheck, p2DraftSelection, p2TransferCandidates, p2Identity, p2OaInterest, p2OaFlowLayout, p2Verdict };
+/**
+ * OA 流程「豁免」页签配置（2026-12-31 用户拍板）：oa-waiver.json
+ * 规则参数只放配置：单号格式、OA 流程状态判定正则（办结/废弃）、快照与抓取工具路径、超时、列表上限。
+ */
+function p2OaWaiver(c) {
+  const w = c.rules.oaWaiver;
+  const tag = 'oa-waiver.json';
+  req(w && typeof w === 'object', `${tag} 缺失`);
+  const isRe = (s) => { if (typeof s !== 'string' || !s) return false; try { new RegExp(s); return true; } catch (e) { return false; } };
+  req(isRe(w.docNo && w.docNo.pattern), `${tag}：docNo.pattern 必须为合法正则`);
+  req(new RegExp(w.docNo.pattern).test('TEST-DOC-0001'), `${tag}：docNo.pattern 须接受常规单号（字母数字与连字符）`);
+  req(typeof w.docNo.label === 'string' && w.docNo.label.trim(), `${tag}：docNo.label 必填`);
+  req(isRe(w.flowStatus && w.flowStatus.donePattern), `${tag}：flowStatus.donePattern 必须为合法正则`);
+  req(isRe(w.flowStatus && w.flowStatus.deadPattern), `${tag}：flowStatus.deadPattern 必须为合法正则`);
+  req(w.flowStatus.donePattern !== w.flowStatus.deadPattern, `${tag}：办结与废弃状态正则不得相同`);
+  req(typeof w.flowStatus.deadNote === 'string' && w.flowStatus.deadNote.trim(), `${tag}：flowStatus.deadNote 必填`);
+  for (const k of ['myflow', 'form', 'units']) req(typeof w.snapshot?.[k] === 'string' && w.snapshot[k].trim(), `${tag}：snapshot.${k} 必填`);
+  req(typeof w.fetch?.formTool === 'string' && w.fetch.formTool.trim(), `${tag}：fetch.formTool 必填`);
+  req(typeof w.fetch?.unitsTool === 'string' && w.fetch.unitsTool.trim(), `${tag}：fetch.unitsTool 必填`);
+  req(Number.isInteger(w.fetch.timeoutMs) && w.fetch.timeoutMs >= 1000, `${tag}：fetch.timeoutMs 须为不小于 1000 的整数（毫秒）`);
+  req(isRe(w.fetch.unitsTitlePattern), `${tag}：fetch.unitsTitlePattern 必须为合法正则`);
+  req(Array.isArray(w.category?.rules) && w.category.rules.length > 0, `${tag}：category.rules 必填（标题分类正则→标签）`);
+  for (const r of w.category.rules) {
+    req(isRe(r && r.pattern) && typeof r.label === 'string' && r.label.trim(), `${tag}：category.rules 每项须有合法 pattern 与非空 label`);
+  }
+  req(typeof w.category?.defaultLabel === 'string' && w.category.defaultLabel.trim(), `${tag}：category.defaultLabel 必填`);
+  req(Number.isInteger(w.list?.limit) && w.list.limit > 0, `${tag}：list.limit 须为正整数`);
+  req(Number.isInteger(w.noteMaxLen) && w.noteMaxLen > 0, `${tag}：noteMaxLen 须为正整数`);
+}
+
+/**
+ * OA 流程「经办人甲」页签配置（2026-12-31 用户需求）：oa-operator_a.json
+ * 规则参数只放配置：源单据单号正则、OA 模板/字段映射、上浮倍数/税率/小数位、发票明细表头标签、发起超时。
+ */
+function p2OaOperatorA(c) {
+  const f = c.rules.oaOperatorA;
+  const tag = 'oa-operator_a.json';
+  req(f && typeof f === 'object', `${tag} 缺失`);
+  const isRe = (s) => { if (typeof s !== 'string' || !s) return false; try { new RegExp(s); return true; } catch (e) { return false; } };
+  const text = (s) => typeof s === 'string' && s.trim().length > 0;
+  req(text(f.processType), `${tag}：processType 必填`);
+  req(c.rules.processTypes.types[f.processType], `${tag}：processType 必须在 process-types.json 登记`);
+  req(isRe(f.docNo && f.docNo.pattern), `${tag}：docNo.pattern 必须为合法正则`);
+  req(new RegExp(f.docNo.pattern).test('LFRLXFYBXD(ACF)202612001'), `${tag}：docNo.pattern 须匹配经办人甲零星报销单号`);
+  req(!new RegExp(f.docNo.pattern).test('KPSQ（FQY）202611006'), `${tag}：docNo.pattern 不得把开票申请表当源单据`);
+  req(text(f.docNo.label), `${tag}：docNo.label 必填`);
+  req(/^(?:[0-9a-f]{32}|OAID\d+)$/.test(String(f.templateId || '')), `${tag}：templateId 须为 32 位十六进制`);
+  req(text(f.addUrl) && f.addUrl.includes(f.templateId), `${tag}：addUrl 必填且须指向 templateId`);
+  req(isRe(f.resultDocNoPattern) && new RegExp(f.resultDocNoPattern).test('KPSQ（FQY）202611006'), `${tag}：resultDocNoPattern 须能匹配开票申请表编号`);
+  req(text(f.invoiceTypeText), `${tag}：invoiceTypeText 必填`);
+  req(Number(f.upliftRate) > 1, `${tag}：upliftRate 须大于 1（当前 1.5）`);
+  req(Number(f.taxRate) > 0 && Number(f.taxRate) < 1, `${tag}：taxRate 须在 0~1 之间（当前 0.13）`);
+  req(text(f.taxRateText), `${tag}：taxRateText 必填`);
+  req(Number.isInteger(f.priceDecimals) && f.priceDecimals >= 0 && f.priceDecimals <= 4, `${tag}：priceDecimals 须为 0~4 的整数`);
+  req(text(f.zeroValue), `${tag}：zeroValue 必填`);
+  req(Number.isInteger(f.amountToleranceCents) && f.amountToleranceCents >= 0, `${tag}：amountToleranceCents 须为非负整数`);
+  const F = f.fields || {};
+  for (const k of ['deptId', 'deptName', 'invoiceType', 'totalWithTax', 'totalNet', 'totalTax', 'detailTable', 'detailTableKey']) req(text(F[k]), `${tag}：fields.${k} 必填`);
+  req(/^fd_[0-9a-f]+$/.test(String(F.detailTableKey || '')) && F.detailTable === 'TABLE_DL_' + F.detailTableKey, `${tag}：fields.detailTableKey 须为 fd_ 开头且与 detailTable 对应`);
+  for (const k of ['itemName', 'spec', 'unit', 'qty', 'priceWithTax', 'amountWithTax', 'taxRate', 'taxAmount', 'amountNet']) req(text(F.detail && F.detail[k]), `${tag}：fields.detail.${k} 必填`);
+  req(Array.isArray(F.zeroFields) && F.zeroFields.length > 0 && F.zeroFields.every(text), `${tag}：fields.zeroFields 须为非空列表`);
+  req(text(f.department && f.department.id) && text(f.department && f.department.name), `${tag}：department.id / department.name 必填`);
+  req(f.signFdAttId === '' || /^(?:[0-9a-f]{32}|OAID\d+)$/.test(String(f.signFdAttId || '')), `${tag}：signFdAttId 须为空或 32 位十六进制`);
+  req(Number.isInteger(f.staleMinutes) && f.staleMinutes > 0, `${tag}：staleMinutes 须为正整数`);
+  req(Number.isInteger(f.list && f.list.limit) && f.list.limit > 0, `${tag}：list.limit 须为正整数`);
+  req(Number.isInteger(f.list.recordsLimit) && f.list.recordsLimit > 0, `${tag}：list.recordsLimit 须为正整数`);
+  req(text(f.purposeField), `${tag}：purposeField 必填`);
+  const P = f.invoiceParse || {};
+  for (const k of ['itemName', 'spec', 'unit', 'qty', 'price', 'amount', 'taxRate', 'taxAmount']) req(text(P.headers && P.headers[k]), `${tag}：invoiceParse.headers.${k} 必填`);
+  req(Number.isInteger(P.minHeaderHits) && P.minHeaderHits >= 4, `${tag}：invoiceParse.minHeaderHits 须为不小于 4 的整数`);
+  req(Array.isArray(P.endMarkers) && P.endMarkers.length > 0 && P.endMarkers.every(text), `${tag}：invoiceParse.endMarkers 须为非空列表`);
+  req(text(P.invoiceNoLabel) && text(P.dateLabel), `${tag}：invoiceParse.invoiceNoLabel / dateLabel 必填`);
+  req(Number.isFinite(Number(f.fetch && f.fetch.waitMs)) && Number(f.fetch.waitMs) >= 0, `${tag}：fetch.waitMs 必填`);
+  req(Number.isFinite(Number(f.fetch && f.fetch.onloadMs)) && Number(f.fetch.onloadMs) >= 1000, `${tag}：fetch.onloadMs 必填`);
+  const I = f.issued || {};
+  req(text(I.titlePattern) && text(I.draftLabel) && text(I.draftStatusLabel) && text(I.doneStatusLabel) && text(I.amountFieldLabel), `${tag}：issued 文案字段必填`);
+  req(isRe(I.statusDonePattern), `${tag}：issued.statusDonePattern 必须为合法正则`);
+  req(I.links && typeof I.links === 'object' && !Array.isArray(I.links) && Object.keys(I.links).length > 0, `${tag}：issued.links 必填且不能为空`);
+  for (const [k, arr] of Object.entries(I.links)) {
+    req(new RegExp(f.resultDocNoPattern).test(k), `${tag}：issued.links 键须为开票申请表编号：${k}`);
+    req(Array.isArray(arr) && arr.length > 0 && arr.every((x) => text(x) && new RegExp(f.docNo.pattern).test(x)), `${tag}：issued.links.${k} 须列出源零星报销单编号`);
+  }
+}
+
+/**
+ * OA 流程「备用金补足」页签配置（2026-12-31 晚用户拍板）：oa-reserve.json
+ * 规则参数只放配置：OA 模板/字段映射（主表+明细）、报销单位、账簿→部门映射、签章兜底附件、N4 处理人、已发起文案。
+ */
+function p2OaReserve(c) {
+  const f = c.rules.oaReserve;
+  const tag = 'oa-reserve.json';
+  req(f && typeof f === 'object', `${tag} 缺失`);
+  const isRe = (s) => { if (typeof s !== 'string' || !s) return false; try { new RegExp(s); return true; } catch (e) { return false; } };
+  const text = (s) => typeof s === 'string' && s.trim().length > 0;
+  const hex32 = (s) => /^(?:[0-9a-f]{32}|OAID\d+)$/.test(String(s || ''));
+  req(/^(?:[0-9a-f]{32}|OAID\d+)$/.test(String(f.templateId || '')), `${tag}：templateId 须为 32 位十六进制`);
+  req(text(f.addUrl) && f.addUrl.includes(f.templateId), `${tag}：addUrl 必填且须指向 templateId`);
+  req(isRe(f.resultDocNoPattern) && new RegExp(f.resultDocNoPattern).test('BYJBZ000000000'), `${tag}：resultDocNoPattern 须能匹配备用金补足表编号`);
+  req(!new RegExp(f.resultDocNoPattern).test('LFRLXFYBXD(YS)2026100049'), `${tag}：resultDocNoPattern 不得把报销单当补足表`);
+  const F = f.fields || {};
+  for (const k of ['date', 'unitId', 'unitName', 'deptId', 'deptName', 'periodFrom', 'periodTo', 'total']) req(text(F.main && F.main[k]), `${tag}：fields.main.${k} 必填`);
+  req(text(F.detailTable) && /^TABLE_DL_fd_[0-9a-f]+$/.test(String(F.detailTable)) && F.detailTable === 'TABLE_DL_' + F.detailTableKey, `${tag}：fields.detailTable 须为 TABLE_DL_<detailTableKey>`);
+  req(/^fd_[0-9a-f]+$/.test(String(F.detailTableKey || '')), `${tag}：fields.detailTableKey 须为 fd_ 开头`);
+  for (const k of ['date', 'person', 'summary', 'payDate', 'amount', 'kind', 'relation']) req(text(F.detail && F.detail[k]), `${tag}：fields.detail.${k} 必填`);
+  req(hex32(f.unit && f.unit.id) && text(f.unit && f.unit.name), `${tag}：unit.id / unit.name 必填`);
+  const deps = f.departments || {};
+  const depKeys = Object.keys(deps);
+  req(depKeys.length > 0, `${tag}：departments 至少登记一个账簿的所属部门`);
+  for (const k of depKeys) {
+    req(hex32(deps[k] && deps[k].id) && text(deps[k] && deps[k].name), `${tag}：departments.${k} 须有 32 位十六进制 id 与 name`);
+  }
+  req(f.signFdAttId === '' || hex32(f.signFdAttId), `${tag}：signFdAttId 须为空或 32 位十六进制`);
+  const H = f.handler || {};
+  req(text(H.nodeId) && hex32(H.id) && text(H.name), `${tag}：handler.nodeId / id / name 必填（mustModify 节点处理人）`);
+  req(Number.isInteger(f.staleMinutes) && f.staleMinutes > 0, `${tag}：staleMinutes 须为正整数`);
+  req(Number.isInteger(f.list && f.list.limit) && f.list.limit > 0, `${tag}：list.limit 须为正整数`);
+  req(Number.isInteger(f.list && f.list.recordsLimit) && f.list.recordsLimit > 0, `${tag}：list.recordsLimit 须为正整数`);
+  const I = f.issued || {};
+  req(text(I.titlePattern) && text(I.draftLabel) && text(I.draftStatusLabel) && text(I.doneStatusLabel), `${tag}：issued 文案字段必填`);
+  req(isRe(I.statusDonePattern), `${tag}：issued.statusDonePattern 必须为合法正则`);
+}
+
+module.exports = { p2OaAmount, p2ProjectResolve, p2StatusExempt, p2VoucherTodo, p2VoucherPrecheck, p2DraftSelection, p2TransferCandidates, p2Identity, p2OaInterest, p2OaFlowLayout, p2OaWaiver, p2OaOperatorA, p2OaReserve, p2Verdict };

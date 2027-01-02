@@ -127,6 +127,14 @@ const JOBS = {
           ],
           cwd: APP, timeoutMs: 900000,
         },
+        // 2027-01-02 用户裁决：携程对公豁免「电力不显示」——分摊表 xls 按行解析进 xcc_rows 缓存，
+        // 聚合层（transferDocs.js）按行挑在册账簿的行。缺 xls 的流程单现场走 CDP 下载（需 Chrome 已登录 OA）。
+        {
+          label: '解析携程分摊表',
+          script: path.join(APP, 'backend', 'fetchers', 'oa', 'xcc_rows.js'),
+          args: ['--mode=flow', '--fetch'],
+          cwd: APP, timeoutMs: 1200000,
+        },
       ];
     },
     // 跑完搬进 3.0 只读快照（transferService 的 _shim/fs 映射到 data/v21_snapshot）
@@ -159,15 +167,34 @@ const JOBS = {
    */
   comm: {
     label: '我的沟通',
+    // 2027-01-02 用户裁决 A+B：三步串行——
+    // ① comm.js --att：抓列表 + 附件清单（[{name,fileId}] 写进 rows[].attachments，纯 HTTP）
+    // ② comm_att.js：按 fileId 下载附件 → oa_comm_att/<docNumber>/，维护 _manifest.json，
+    //    工资结算汇总单 PDF 现场 OCR → oa_payroll/（GZ 沟通帖由此拿到明细行，不再 unmatched）
+    // ③ xcc_rows.js --mode=comm：携程对公沟通帖的分摊表 xls 解析进 xcc_rows/C_<docNumber>.json
     steps: (opt = {}) => {
       const d = dirs();
       const since = (opt && opt.since) || oneMonthAgo();
-      return [{
-        label: '抓我的沟通',
-        script: path.join(APP, 'backend', 'fetchers', 'oa', 'comm.js'),
-        args: [`--since=${since}`, `--out=${path.join(d.oa, 'oa_comm.json')}`, `--full-out=${path.join(d.oa, 'oa_comm_full.json')}`],
-        cwd: APP, timeoutMs: 600000,
-      }];
+      return [
+        {
+          label: '抓我的沟通',
+          script: path.join(APP, 'backend', 'fetchers', 'oa', 'comm.js'),
+          args: [`--since=${since}`, '--att', `--out=${path.join(d.oa, 'oa_comm.json')}`, `--full-out=${path.join(d.oa, 'oa_comm_full.json')}`],
+          cwd: APP, timeoutMs: 600000,
+        },
+        {
+          label: '下载沟通附件并 OCR 工资单',
+          script: path.join(APP, 'backend', 'fetchers', 'oa', 'comm_att.js'),
+          args: [`--comm=${path.join(d.oa, 'oa_comm.json')}`],
+          cwd: APP, timeoutMs: 1800000,
+        },
+        {
+          label: '解析携程分摊表（沟通帖）',
+          script: path.join(APP, 'backend', 'fetchers', 'oa', 'xcc_rows.js'),
+          args: ['--mode=comm'],
+          cwd: APP, timeoutMs: 600000,
+        },
+      ];
     },
     copies: () => [],
     audit: 'comm_refresh',
@@ -372,7 +399,7 @@ function commRefresh({ body } = {}) {
   const r = runJob('comm', { since });
   return {
     apply: true, since, ...r,
-    hint: `已在后台抓「我的沟通」（窗口 ${since} 起，约 10–40 秒）。完成后本页「我的沟通」页签会自动更新。`,
+    hint: `已在后台抓「我的沟通」（窗口 ${since} 起，约 10–40 秒）。完成后本页列表会自动刷新。`,
   };
 }
 

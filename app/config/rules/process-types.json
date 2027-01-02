@@ -84,7 +84,8 @@
    "missingAction": "not_applicable",
    "voucherTemplate": null,
    "poolEligible": false,
-   "order": 10
+   "order": 10,
+   "hideInFilter": true
   },
   "other": {
    "name": "其他",

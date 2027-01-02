@@ -87,7 +87,12 @@ async function fetchDocRows(opt = {}) {
     const tables = parseTables(html);
     const main = pickMainTable(tables);
     const dataRows = buildDataRows(main);
-    store.atomicWrite(path.join(outDir, `${no}.json`), JSON.stringify({ docNo: no, subject: row.title, tables: main }, null, 1));
+    const rec = JSON.stringify({ docNo: no, fdId: row.fdId || '', subject: row.title, tables: main }, null, 1);
+    // 2027-01-02：OA 存在同单号复用的两张单（SBFL202612001 同时是 12 月机关与 11 月行政管理部），
+    // 只按 docNo 存会互相覆盖 → 有 fdId 时额外落一份 `<fdId>.json`，聚合层优先读它；
+    // `<docNo>.json` 仍保留（build_candidates 等老消费者按单号读），传 writeDocNoFile:false 可跳过。
+    if (row.fdId) store.atomicWrite(path.join(outDir, `${row.fdId}.json`), rec);
+    if (opt.writeDocNoFile !== false) store.atomicWrite(path.join(outDir, `${no}.json`), rec);
     result.push({ docNo: no, subject: row.title, fdId: row.fdId, createTime: row.createTime, rows: dataRows });
     log(`===== ${no} ${String(row.title).slice(0, 60)}`);
     for (const r of dataRows) log(`  ${String(r.name).slice(0, 40).padEnd(42)} 合计 ${r.total == null ? '-' : r.total.toFixed(2)}`);

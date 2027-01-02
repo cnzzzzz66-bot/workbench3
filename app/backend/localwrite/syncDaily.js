@@ -563,9 +563,9 @@ function upsertInvoices(db, invoices) {
   const ts = now();
   const idByNo = new Map();
   const touched = [];   // 本次新建/金额有变的票号：销方税号可能还空，由 daily 回读发票库补齐
-  const byNoNoCode = db.prepare(`SELECT id, total_cents, tax_cents, amount_cents, deduction_status, deductible_cents
+  const byNoNoCode = db.prepare(`SELECT id, total_cents, tax_cents, amount_cents, deduction_status, deductible_cents, invoice_type
     FROM invoice WHERE invoice_no=? AND IFNULL(invoice_code,'')=''`);
-  const byNoAny = db.prepare(`SELECT id, total_cents, tax_cents, amount_cents, deduction_status, deductible_cents
+  const byNoAny = db.prepare(`SELECT id, total_cents, tax_cents, amount_cents, deduction_status, deductible_cents, invoice_type
     FROM invoice WHERE invoice_no=? ORDER BY id LIMIT 1`);
   const ins = db.prepare(`INSERT INTO invoice
     (invoice_code,invoice_no,invoice_date,seller_name,seller_tax_no,buyer_name,buyer_tax_no,
@@ -587,7 +587,14 @@ function upsertInvoices(db, invoices) {
     }
     idByNo.set(v.invoiceNo, ex.id);
     const sameAmount = ex.total_cents === v.totalCents && ex.tax_cents === v.taxCents && ex.amount_cents === v.amountCents;
-    if (sameAmount) { unchanged++; continue; }
+    if (sameAmount) {
+      // 金额一致也要按易税真实票种纠正本地票种（如 OA 泛称落错 32、实际为专票 31）
+      if (v.invoiceType && String(ex.invoice_type || '') !== String(v.invoiceType)) {
+        db.prepare('UPDATE invoice SET invoice_type=?, updated_at=? WHERE id=?').run(v.invoiceType, ts, ex.id);
+        updated++;
+      } else unchanged++;
+      continue;
+    }
     upd.run(v.invoiceDate, v.sellerName, v.invoiceType, v.amountCents, v.taxCents, v.totalCents, ts, ts, ex.id);
     touched.push(v.invoiceNo);
     updated++;
@@ -1214,7 +1221,7 @@ function ensureScopeForms(db, doneRows) {
  * 新单会被当范围外丢掉（KPSQ（FQY）202611006 即如此）。
  * 只补「标题判不出项目 + 流程分类为 operator_a + 尚未入库 + 快照无表单」的单，不扩大抓取面。
  */
-function ensureFengqiuyuForms(db, doneRows, scope) {
+function ensureOperatorAForms(db, doneRows, scope) {
   try {
     const R = cfg().rules;
     const books = booksCfg();
@@ -1235,12 +1242,12 @@ function ensureFengqiuyuForms(db, doneRows, scope) {
       if (f && f.fields && Object.keys(f.fields).length) continue;
       missing.push(r);
     }
-    if (!missing.length) return { step: 'ensureFengqiuyuForms', candidates: 0, filled: 0 };
+    if (!missing.length) return { step: 'ensureOperatorAForms', candidates: 0, filled: 0 };
     const pick = missing.slice(0, 40);
     const res = runScript('oa_form_fetch.js', [`--fd=${pick.map(x => x.fdId).join(',')}`, '--concurrency=4'], { timeoutMs: TIMEOUT.oaFill });
-    return { step: 'ensureFengqiuyuForms', candidates: missing.length, filled: res.ok ? pick.length : 0, ok: res.ok, error: res.ok ? null : (res.stderr || '').slice(-300) };
+    return { step: 'ensureOperatorAForms', candidates: missing.length, filled: res.ok ? pick.length : 0, ok: res.ok, error: res.ok ? null : (res.stderr || '').slice(-300) };
   } catch (e) {
-    return { step: 'ensureFengqiuyuForms', candidates: 0, filled: 0, error: e.message };
+    return { step: 'ensureOperatorAForms', candidates: 0, filled: 0, error: e.message };
   }
 }
 
@@ -1372,7 +1379,7 @@ function runOa(opts) {
     const dbR = dbm.open(c);
     let preflight = [];
     try {
-      preflight = [ensureScopeForms(dbR, rows), ensureFengqiuyuForms(dbR, rows), ensureTransferUnits(rows), ensureTransferContent(dbR, 10)];
+      preflight = [ensureScopeForms(dbR, rows), ensureOperatorAForms(dbR, rows), ensureTransferUnits(rows), ensureTransferContent(dbR, 10)];
     } finally { try { dbR.close(); } catch (e) { /* ignore */ } }
 
     // 表单与单位默认复用快照（金额一旦入库不能被"未加载表单"清空，2.1 同口径）

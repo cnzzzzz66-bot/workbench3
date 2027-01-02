@@ -1,0 +1,35 @@
+{
+  "version": "2026-12-31",
+  "note": "OA 流程「豁免」页签（2026-12-31 用户拍板）：针对未完结的自有 OA 流程（待审等），填写 OA 单据编号 → 抓 OA 详情（表单/单位）→ 写入工作台 oa_document 并重算状态，像正常完结单据一样参与全部统计与处理（不剔除任何计数、不另造状态）。只登记 OA「我的流程」快照里确实存在、且未办结/未废弃的流程；已办结或已废弃的不在豁免范围。撤销仅在单据尚未产生任何下游（发票/凭证/草稿/人工裁定）时允许：同时移除该单据并留审计。",
+  "docNo": {
+    "pattern": "^[A-Za-z0-9()（）_\\-]{4,48}$",
+    "label": "OA 单据编号"
+  },
+  "flowStatus": {
+    "donePattern": "结束|归档",
+    "deadPattern": "废弃|作废|草稿|驳回|退回|终止",
+    "deadNote": "该单在 OA 的状态为废弃/草稿/驳回类（不是审批中的未完结流程），不能豁免"
+  },
+  "snapshot": {
+    "myflow": "data/oa_myflow.json",
+    "form": "data/oa/oa_form.json",
+    "units": "data/oa/oa_units.json"
+  },
+  "fetch": {
+    "formTool": "backend/fetchers/oa/form.js",
+    "unitsTool": "backend/fetchers/oa/units.js",
+    "timeoutMs": 240000,
+    "unitsTitlePattern": "转[账帐]通知单"
+  },
+  "category": {
+    "rules": [
+      { "pattern": "报销", "label": "报销" },
+      { "pattern": "合同结算|ERP-", "label": "合同结算" }
+    ],
+    "defaultLabel": "其他"
+  },
+  "list": {
+    "limit": 200
+  },
+  "noteMaxLen": 200
+}

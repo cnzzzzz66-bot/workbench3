@@ -23,7 +23,7 @@ export default {
     function onSaved() { load(); }
     function onCreated(key) {
       setBook(key);
-      toast('已切换到新账套，请到「项目维护」填写项目档案', 'info');
+      toast('已切换到新账套，请到「财务看板 · 项目维护」填写项目档案', 'info');
     }
     const configBooks = computed(() => (st.value && st.value.configBooks) || []);
     const scopeText = computed(() => {

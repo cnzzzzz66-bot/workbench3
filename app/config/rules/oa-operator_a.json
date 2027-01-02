@@ -1,0 +1,111 @@
+{
+  "version": "oa-operator_a-v1",
+  "note": "OA 流程「经办人甲」页签（2026-12-31 用户需求）：勾选经办人甲零星报销单（安措费，LFRLXFYBXD(ACF) 系列）→ 按单据表单内的发票文件解析发票明细 → 每行含税金额 = 源发票行价税合计(金额+税额) × 1.5（四舍五入到分），数量不变，单价 = 含税金额 ÷ 数量（截断到 2 位小数，尾差不回调金额），不含税 = round(含税金额 / 1.13, 2)，税额 = 含税金额 − 不含税，税率固定 13%；多张单据合并为一张「开票申请表（经办人甲）」，只暂存 OA 草稿箱不提交。口径与 oa-operator_a-invoice 技能（2026-11-10 用户定）一致。",
+  "processType": "operator_a",
+  "docNo": {
+    "label": "零星报销单编号",
+    "pattern": "^LFRLXFYBXD\\(ACF\\)\\d+$"
+  },
+  "list": {
+    "limit": 60,
+    "recordsLimit": 30
+  },
+  "purposeField": "事由",
+  "templateId": "OAID0021",
+  "addUrl": "http://www.oa.example.com/km/review/km_review_main/kmReviewMain.do?method=add&fdTemplateId=OAID0021",
+  "resultDocNoPattern": "KPSQ[（(]FQY[)）]\\d{8,}",
+  "invoiceTypeText": "增值税专用发票",
+  "upliftRate": 1.5,
+  "taxRate": 0.13,
+  "taxRateText": "13%",
+  "priceDecimals": 2,
+  "zeroValue": "0.00",
+  "amountToleranceCents": 0,
+  "checkTolerance": 0.05,
+  "fields": {
+    "deptId": "fd_3eb0b34eb85d54.id",
+    "deptName": "fd_3eb0b34eb85d54.name",
+    "invoiceType": "fd_3c472c0a2bc902",
+    "totalWithTax": "fd_3c486e9a479374",
+    "totalNet": "fd_3c486eaba6b930",
+    "totalTax": "fd_3c486ed5619efa",
+    "zeroFields": [
+      "fd_3c4717930c0c74",
+      "fd_3c4717940c2f24",
+      "fd_3c47179af76ffe",
+      "fd_3c47179bf955ba",
+      "fd_3c4eb8a4af546c"
+    ],
+    "detailTable": "TABLE_DL_fd_3c47164fd2840a",
+    "detailTableKey": "fd_3c47164fd2840a",
+    "detail": {
+      "itemName": "fd_3c47175911b628",
+      "spec": "fd_3c471759e5288c",
+      "unit": "fd_3c47175bf6e6ea",
+      "qty": "fd_3c47175d77645e",
+      "priceWithTax": "fd_3c47175fd63fe8",
+      "amountWithTax": "fd_3c471761449214",
+      "taxRate": "fd_3c471762c7cc34",
+      "taxAmount": "fd_3c47176426821e",
+      "amountNet": "fd_3c486e8ec94c72"
+    }
+  },
+  "department": {
+    "id": "OAID0009",
+    "name": "【示例建工】示例发电改造项目"
+  },
+  "signFdAttId": "OAID0014",
+  "staleMinutes": 10,
+  "invoiceParse": {
+    "headers": {
+      "itemName": "项目名称",
+      "spec": "规格型号",
+      "unit": "单位",
+      "qty": "数量",
+      "price": "单价",
+      "amount": "金额",
+      "taxRate": "税率",
+      "taxAmount": "税额"
+    },
+    "minHeaderHits": 6,
+    "endMarkers": [
+      "合计",
+      "价税合计"
+    ],
+    "invoiceNoLabel": "发票号码",
+    "dateLabel": "开票日期"
+  },
+  "fetch": {
+    "waitMs": 3500,
+    "onloadMs": 25000
+  },
+  "issued": {
+    "_note": "2026-12-31 用户需求：经办人甲页签分两个筛选「发起开票」「已发开票」。已发开票列已发起的开票申请表（经办人甲）：本地已有 KPSQ 单据 + 本表发起记录（草稿）+ OA 我的流程里审批未结束的（待审等，触发刷新时补抓表单金额）；历史已办结 KPSQ 与源单据的对应关系见 links（按历史单据金额核对）。",
+    "titlePattern": "开票申请表（经办人甲）",
+    "draftLabel": "OA 草稿（未编号）",
+    "draftStatusLabel": "草稿未提交",
+    "doneStatusLabel": "已办结",
+    "statusDonePattern": "结束|归档",
+    "amountFieldLabel": "申请开票金额",
+    "links": {
+      "KPSQ（FQY）202607003": [
+        "LFRLXFYBXD(ACF)202606003",
+        "LFRLXFYBXD(ACF)202607003",
+        "LFRLXFYBXD(ACF)202607004",
+        "LFRLXFYBXD(ACF)202607005"
+      ],
+      "KPSQ（FQY）202608004": [
+        "LFRLXFYBXD(ACF)202607009",
+        "LFRLXFYBXD(ACF)202607010"
+      ],
+      "KPSQ（FQY）202610005": [
+        "LFRLXFYBXD(ACF)202609001",
+        "LFRLXFYBXD(ACF)202609002"
+      ],
+      "KPSQ（FQY）202611006": [
+        "LFRLXFYBXD(ACF)202610001",
+        "LFRLXFYBXD(ACF)202611003"
+      ]
+    }
+  }
+}

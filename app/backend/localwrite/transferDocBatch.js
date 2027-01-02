@@ -33,6 +33,14 @@ const BATCH_DIR = process.env.WB_TRANSFER_DOC_BATCH_DIR || path.join(APP, 'data'
 
 const yuan = (c) => (Number(c || 0) / 100).toFixed(2);
 
+/** 确认文本归一化（2027-01-02 用户反馈）：千位逗号、空格、¥ 符号、末尾 0 都可忽略——
+ *  「5,880.21」「5880.21」「5880.2」「￥5,880.2」都等价于 5880.20 这一类写法。非法返回 null。 */
+function normMoney(s) {
+  const t = String(s == null ? '' : s).replace(/[,\s，¥￥]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t).toFixed(2);
+}
+
 /** 日期校验：空→null（用今天）；非法直接报错，不悄悄变成今天 */
 function validDate(d) {
   const s = String(d || '').trim();
@@ -72,11 +80,17 @@ function createBatch({ body = {} } = {}) {
     if (!Number.isInteger(rowIndex) || rowIndex < 0) throw err('BAD_INPUT', `第 ${i + 1} 条 rowIndex 非法`);
     if (!Number.isFinite(amountCents) || amountCents <= 0) throw err('BAD_INPUT', `第 ${i + 1} 条金额必须为正数`);
     if (!it.payeeName) throw err('BAD_INPUT', `第 ${i + 1} 条缺少收款单位`);
+    // 2027-01-02 合并发起：同项目多行合成 1 条，mergedFrom 记全部来源行（含第一行），
+    // 前端 loadTaken 据此把来源行一并锁定；CSV 仍是一行（fill.js 只认 CSV 行）
+    const mergedFrom = Array.isArray(it.mergedFrom)
+      ? it.mergedFrom.filter((m) => m && m.docKey).map((m) => ({ docKey: String(m.docKey), rowIndex: Number(m.rowIndex) }))
+      : [];
     return {
       docKey, rowIndex, amountCents,
       boardKey: it.boardKey || null, boardLabel: it.boardLabel || null,
       payeeName: String(it.payeeName), summary: it.summary ? String(it.summary) : `${it.payeeName}`,
       month: it.month || null, kind: it.kind || null,
+      mergedFrom,
     };
   });
 
@@ -86,10 +100,10 @@ function createBatch({ body = {} } = {}) {
   if (b.apply !== true) {
     return {
       apply: false, itemCount: checked.length, totalCents, totalText: yuan(totalCents), csv,
-      items: checked.map((x) => ({ docKey: x.docKey, rowIndex: x.rowIndex, payeeName: x.payeeName, amount: yuan(x.amountCents) })),
+      items: checked.map((x) => ({ docKey: x.docKey, rowIndex: x.rowIndex, payeeName: x.payeeName, amount: yuan(x.amountCents), mergedCount: x.mergedFrom.length || 1 })),
     };
   }
-  if (String(b.confirm || '').trim() !== yuan(totalCents)) {
+  if (normMoney(b.confirm) !== yuan(totalCents)) {
     throw err('CONFIRM_MISMATCH', `确认文本不符：请输入本批金额合计 ${yuan(totalCents)}`);
   }
 
@@ -109,7 +123,7 @@ function createBatch({ body = {} } = {}) {
       VALUES (?,?,?,?,?,?,?,?,?,'pending')`);
     for (const x of checked) {
       ins.run(id, x.docKey, x.rowIndex, x.boardKey, x.payeeName, x.amountCents, x.summary, x.month,
-        JSON.stringify({ boardLabel: x.boardLabel, kind: x.kind }));
+        JSON.stringify({ boardLabel: x.boardLabel, kind: x.kind, ...(x.mergedFrom.length ? { mergedFrom: x.mergedFrom } : {}) }));
     }
     logOperation(db, { operationType: 'transfer_doc_batch_create', objectType: 'transfer_doc_batch', objectId: String(id),
       before: null, after: { count: checked.length, totalCents, at } });
@@ -153,6 +167,30 @@ function runBatch({ params = {} } = {}) {
   return { ok: true, batchId, pid: child.pid, hint: 'fill.js 已在后台启动（逐条开 OA 页面填表，每条约 30-60 秒）。请保持 Chrome 开着 OA。页面会轮询进度。' };
 }
 
+/** 批次明细的本地 key（v3 自有格式：docKey|rowIndex|金额） */
+const itemKeyOf = (it) => `${it.doc_key}|${it.row_index}|${(it.amount_cents / 100).toFixed(2)}`;
+/** fill.js 结果里的 key 是「项目简称-金额」（lib_data.js：`${projKey}-${amt}`）——
+ *  2027-01-02 实测发现与 v3 的 docKey|rowIndex|金额 完全对不上，导致 fill.js 明明暂存成功
+ *  （结果文件 ok:true + fdId）批次明细却被判 failed「结果文件里没有这条」。
+ *  项目简称与 buildCsv 同口径：boardLabel（缺省 boardKey），枫林43MW → 枫林。 */
+const fillKeyOf = (it) => {
+  let label = String(it.board_key || '').trim();
+  try {
+    const d = it.detail_json ? JSON.parse(it.detail_json) : {};
+    if (d.boardLabel) label = String(d.boardLabel);
+  } catch (e) { /* detail_json 解析失败就退回 board_key */ }
+  return `${label.replace('枫林43MW', '枫林')}-${(it.amount_cents / 100).toFixed(2)}`;
+};
+/** 先按 fill.js 的「项目-金额」key 匹配，再兼容旧的 docKey|rowIndex|金额 格式 */
+const recOf = (it, recs) => {
+  if (!recs) return null;
+  const fk = fillKeyOf(it);
+  const byFill = recs.find((x) => x && x.key === fk);
+  if (byFill) return byFill;
+  const ik = itemKeyOf(it);
+  return recs.find((x) => x && x.key === ik) || null;
+};
+
 function finishBatch(batchId, out) {
   const items = withWriteTx((db) => db.prepare('SELECT * FROM v3_transfer_doc_batch_item WHERE batch_id=?').all(batchId));
   const rdir = path.join(ZZZTD, 'results');
@@ -167,8 +205,7 @@ function finishBatch(batchId, out) {
     for (const fp of files) {
       let j; try { j = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch (e) { continue; }
       const arr = Array.isArray(j) ? j : (j.results || j.items || []);
-      const keys = new Set(arr.map((x) => x && x.key).filter(Boolean));
-      const hits = items.filter((it) => keys.has(`${it.doc_key}|${it.row_index}|${(it.amount_cents / 100).toFixed(2)}`)).length;
+      const hits = items.filter((it) => recOf(it, arr)).length;
       if (hits > bestHits) { bestHits = hits; best = arr; }
     }
     recs = best;
@@ -176,18 +213,18 @@ function finishBatch(batchId, out) {
 
   withWriteTx((db) => {
     for (const it of items) {
-      const key = `${it.doc_key}|${it.row_index}|${(it.amount_cents / 100).toFixed(2)}`;
-      const r = recs && recs.find((x) => x && x.key === key);
+      const key = itemKeyOf(it);
+      const r = recOf(it, recs);
       if (r && r.ok && r.fdId) {
         db.prepare(`UPDATE v3_transfer_doc_batch_item SET status='ok', draft_no=?, result_json=? WHERE id=?`)
-          .run(r.fdId, JSON.stringify({ key, fdId: r.fdId, at: now() }), it.id);
+          .run(r.fdId, JSON.stringify({ key, fillKey: fillKeyOf(it), fdId: r.fdId, at: now() }), it.id);
       } else if (r) {
         const detail = Array.isArray(r.bad) ? r.bad.join(',') : (r.save && r.save.error) || 'fill.js 未成功暂存该条';
         db.prepare(`UPDATE v3_transfer_doc_batch_item SET status='failed', result_json=? WHERE id=?`)
-          .run(JSON.stringify({ key, detail: String(detail).slice(0, 300), at: now() }), it.id);
+          .run(JSON.stringify({ key, fillKey: fillKeyOf(it), detail: String(detail).slice(0, 300), at: now() }), it.id);
       } else {
         db.prepare(`UPDATE v3_transfer_doc_batch_item SET status='failed', result_json=? WHERE id=?`)
-          .run(JSON.stringify({ key, detail: '结果文件里没有这条（fill.js 中断或未执行到）', at: now() }), it.id);
+          .run(JSON.stringify({ key, fillKey: fillKeyOf(it), detail: '结果文件里没有这条（fill.js 中断或未执行到）', at: now() }), it.id);
       }
     }
     const failed = db.prepare(`SELECT COUNT(*) n FROM v3_transfer_doc_batch_item WHERE batch_id=? AND status='failed'`).get(batchId).n;
@@ -290,4 +327,4 @@ async function verifyBatch({ params = {}, body = {} } = {}) {
   };
 }
 
-module.exports = { createBatch, runBatch, batchDetail, batches, verifyBatch };
+module.exports = { createBatch, runBatch, batchDetail, batches, verifyBatch, normMoney, finishBatch, fillKeyOf };

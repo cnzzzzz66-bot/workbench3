@@ -6,6 +6,7 @@ import { api } from '../api/endpoints.js';
 import { col } from './_cols.js';
 import BoardGrid from '../components/BoardGrid.js';
 import Cockpit from '../components/Cockpit.js';
+import ProjectProfile from '../components/ProjectProfile.js';
 
 const load = ctx => api.finance.board(ctx);
 const cards = d => (d.cards || []).map(c => ({ key: c.key, label: c.label, value: c.cents, money: true, hint: c.note, tone: c.missing ? 'warn' : null }));
@@ -27,5 +28,7 @@ export default definePage({
     { key: 'apDetail', label: '应付明细', ...base, rows: d => d.apDetail || [], columns: balCols },
     { key: 'apList', label: '应付清单', ...base, rows: d => d.apList || [], columns: [col.text('name', '往来单位', ['name'], { max: 40 }), col.money('cents', '余额', ['cents'])] },
     { key: 'staff', label: '职工借款', ...base, rows: d => d.staffList || [], columns: [col.text('name', '人员', ['name']), col.money('cents', '余额', ['cents'])] },
+    // 2026-12-31 晚：项目维护（合同档案）从左侧「项目资金 · 项目维护」并入财务看板页签（原 pages/Project.js 下线）
+    { key: 'project', label: '项目维护', component: ProjectProfile, period: false, load: () => Promise.resolve({}) },
   ].map(t => ({ ...t, writes: t.writes || refresh.writes })),
 });

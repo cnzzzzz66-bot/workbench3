@@ -16,6 +16,11 @@ import { statusFacetKpis, processTypeChips, flowSideChips } from './_facets.js';
 import { statusOfRow } from '../lib/steps.js';
 import ReceiptApply from '../components/ReceiptApply.js';
 import LoanApply from '../components/LoanApply.js';
+import OaWaiver from '../components/OaWaiver.js';
+import OperatorAApply from '../components/OperatorAApply.js';
+import ReserveApply from '../components/ReserveApply.js';
+import EntrustApply from '../components/EntrustApply.js';
+import TransferDocBatch, { TRANSFER_TYPE_CHIPS } from '../components/TransferDocBatch.js';
 
 const filtered = ctx => !!(ctx.query.reason || ctx.query.status);
 const linkPeriod = ctx => (filtered(ctx) && ctx.query.period && ctx.query.period !== 'all' ? String(ctx.query.period) : null);
@@ -543,6 +548,68 @@ export default definePage({
     key: 'loan', label: '借款',
     load: ctx => api.loan.context((ctx && ctx.book) || null),
     component: LoanApply,
+  },
+  /* ── 2026-12-31 新增页签：豁免（未完结的 OA 流程按单号抓进工作台）──
+   * 用户拍板：第 5 个页签（单据 / 税金 / 收款 / 借款 / 豁免）。填 OA 单据编号 → 后端抓 OA 详情写入工作台，
+   * 像正常完结单据一样显示与处理（不剔除任何统计口径）。交互全部在 OaWaiver.js（tab.component）。 */
+  {
+    key: 'waiver', label: '豁免',
+    load: ctx => api.waiver.list((ctx && ctx.book) || null),
+    component: OaWaiver,
+  },
+  /* ── 2026-12-31 新增页签：经办人甲（勾选经办人甲零星报销单 → 发票明细 ×1.5 倒推单价 → 发起开票申请表，只暂存 OA 草稿箱）──
+   * 用户口径：经办人甲不再放流程类型筛选片，改为第 6 个页签（单据 / 税金 / 收款 / 借款 / 豁免 / 经办人甲）；
+   * 勾选单据按单据表单里的发票文件解析明细，多张合并为一张开票申请表。交互在 OperatorAApply.js（tab.component）。 */
+  {
+    key: 'operator_a', label: '经办人甲',
+    load: ctx => api.operator_a.context((ctx && ctx.book) || null),
+    component: OperatorAApply,
+  },
+  /* ── 2026-12-31 晚新增页签：备用金补足（经办人甲同构：勾选待补凭证 → 预览 → 发起备用金补足表，只暂存 OA 草稿箱）──
+   * 用户拍板：备用金补足从左侧「项目资金」迁入 OA 流程，成为第 7 个页签（单据/税金/收款/借款/豁免/经办人甲/备用金补足）；
+   * 旧「备用金补足」页（候选/批次/历史已补）下线。交互在 ReserveApply.js（tab.component）。 */
+  {
+    key: 'reserve', label: '备用金补足',
+    load: ctx => api.oaReserve.context((ctx && ctx.book) || null),
+    component: ReserveApply,
+  },
+  /* ── 2026-12-31 晚新增页签：资金计划（原左侧「项目资金 · 资金计划」迁入 OA 流程，成为第 8 个页签）──
+   * 用户拍板：资金计划、备用金补足全部迁到 OA 流程模块，与经办人甲同级；左侧「项目资金」分组撤掉。
+   * 交互仍在 EntrustApply.js（tab.component，同经办人甲/备用金补足同构）：按当前项目列计划单/调整单，
+   * 展开明细勾选发起 NC-普通委托付款申请 OA 草稿（只暂存不提交）；刷新资金计划 / 刷新历史付款按钮保留。 */
+  {
+    key: 'entrust', label: '资金计划',
+    load: () => Promise.resolve({}),
+    component: EntrustApply,
+  },
+  /* ── 2027-01-02 新增页签：工资社保（原独立「工资社保」页迁入 OA 流程，与资金计划同级）──
+   * 原页的「工资社保」主视图 → 本页签；「待处理单据」→ 紧随其后的页签。
+   * 参与「未记账 / 未闭环 / 全部」范围筛选，口径与「单据」页签一致：
+   *   未记账 = 凭证尚未写入 NCC（未生成 / 仅草稿）；未闭环 = 凭证已写入 NCC 但 OA 流程尚未发起；全部 = 全部行。
+   * 交互仍在 TransferDocBatch.js（tab.component）：单据展开看明细，行内「发起OA流程」「生成凭证」。 */
+  {
+    key: 'transfer', label: '工资社保',
+    view: { key: 'view', label: '范围', opts: [{ v: 'unposted', label: '未记账' }, { v: 'open', label: '未闭环' }, { v: 'all', label: '全部' }] },
+    load: ctx => api.transfer.docs({ view: (ctx && ctx.query && ctx.query.view) || 'unposted' }),
+    note: (_d, ctx) => {
+      const v = (ctx && ctx.query && ctx.query.view) || 'unposted';
+      return v === 'open' ? '未闭环：凭证已写入 NCC，但 OA 流程尚未发起'
+        : (v === 'all' ? '全部：不按范围过滤' : '未记账：凭证尚未写入 NCC（未生成或仅草稿）');
+    },
+    // 2027-01-02：筛选片格式同「单据」页签流程类型片——工资 / 社保 / 车辆 / 携程对公，计数 = 当前范围内该类单据张数
+    chips: d => TRANSFER_TYPE_CHIPS.map(c => {
+      const types = new Set(c.types);
+      let n = 0;
+      for (const doc of ((d && d.docs) || [])) {
+        if (!types.has(doc.type)) continue;
+        if ((doc.rows || []).some(r => r.kind === 'book' && !r.scopeOut)) n++;
+      }
+      return { key: c.key, label: c.label, count: n };
+    }),
+    // 2027-01-02：恢复「抓取我的沟通」页面按钮（原待处理单据页签上的写动作随页签删除后丢入口）；
+    // 抓完增量沟通/附件后，点页面右上「刷新」重载本页数据。
+    writes: [{ key: 'transfer.comm', scope: 'page' }],
+    component: TransferDocBatch,
   },
   /* 2026-12-28：原独立页签「项目计息」已并入「单据」页签筛选行的「项目计息」片
    * （用户口径：项目计息与筛选为一个层级），列表/详情/打印链接/生成凭证见 docs 页签的 interestActive 分支。 */

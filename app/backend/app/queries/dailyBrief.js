@@ -136,7 +136,7 @@ function dailyBrief() {
     push({
       key: 'batch_failed', priority: 1, label: '资金批次失败待处理',
       count: tfFail + entFail, unit: '批', tone: 'danger',
-      target: 'transfer',
+      target: 'oa', targetQuery: { tab: 'transfer' },
       hint: `转账 ${tfFail} 批、委托付款 ${entFail} 行失败，需重试或核因`,
     });
   }
@@ -212,7 +212,7 @@ function dailyBrief() {
   try {
     const td = require('./index').transferDocs({});
     const pn = td && td.counts ? Number(td.counts.pending || 0) : 0;
-    if (pn) eod.push({ key: 'transfer_pending', label: '待发转账（候选待发起）', count: pn, unit: '条', tone: 'warn', target: 'transfer', hint: '候选已生成但还没发起 OA 付款' });
+    if (pn) eod.push({ key: 'transfer_pending', label: '工资社保（候选待发起）', count: pn, unit: '条', tone: 'warn', target: 'oa', targetQuery: { tab: 'transfer' }, hint: '候选已生成但还没发起 OA 付款' });
   } catch (e) { /* 单项失败忽略 */ }
 
   return {

@@ -42,9 +42,11 @@ kbd { font-family: var(--wb-mono); font-size: var(--wb-font-xs); border: 1px sol
    换成同色系但更深的 --wb-warn（5.43:1，与深色背景下的橙色视觉同属一个色相，只是明度适配白底）。 */
 .wb-nav__item[aria-current="page"] .wb-nav__n { color: var(--wb-warn); }
 
+/* 2027-01-01：侧栏底部同步块与导航之间加细线分隔，行距放开一档，避免三行贴在一起 */
+.wb-side__sync { padding-top: 10px; border-top: 1px solid var(--wb-side-hover); font-size: var(--wb-font-sm); line-height: 1.7; }
 .wb-side__sync b { font-weight: 500; color: var(--wb-side-strong); }
 .wb-side__sync b[data-stale] { color: var(--wb-side-sync); }
-.wb-side__sync .wb-write { display: block; margin-top: 8px; }
+.wb-side__sync .wb-write { display: block; margin-top: 10px; }
 .wb-side__sync .wb-btn { width: 100%; }
 /* 2026-12-11：定时任务失败/告警（侧栏红字，悬停看原因） */
 .wb-side__alert { margin-top: 8px; padding-left: 8px; border-left: 3px solid var(--wb-danger); color: var(--wb-danger); font-size: var(--wb-font-xs); line-height: 1.5; cursor: default; }
@@ -1015,7 +1017,7 @@ section.wb-kvg__grp[data-key="外部写"] .wb-kvt__v { color: var(--wb-warn); fo
 .wb-ep-rows td.wb-ep-c-payee, .wb-ep-rows td.wb-ep-c-subj, .wb-ep-rows td.wb-ep-c-seller,
 .wb-ep-rows td.wb-ep-c-project, .wb-ep-rows td.wb-ep-c-voucher, .wb-ep-rows td.wb-ep-c-note,
 .wb-ep-rows td.wb-ep-name { white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word; }
-.wb-ep-rows--transfer { min-width: 760px; }
+.wb-ep-rows--transfer { min-width: 1000px; }
 .wb-ep-rows--entrust { min-width: 960px; }
 .wb-ep-rows--handover { min-width: 1302px; }
 .wb-ep-rows--history { min-width: 860px; }
@@ -1046,7 +1048,20 @@ section.wb-kvg__grp[data-key="外部写"] .wb-kvt__v { color: var(--wb-warn); fo
 .wb-ep-rows--transfer .wb-ep-c-chk { width: 36px; }
 .wb-ep-rows--transfer .wb-ep-c-proj { width: 104px; }
 .wb-ep-rows--transfer .wb-ep-c-num { width: 132px; }
-.wb-ep-rows--transfer .wb-ep-c-sum { width: 320px; }
+/* 2027-01-02：摘要列固定约 20 个汉字宽（20em 字号 13px + 单元格内边距） */
+.wb-ep-rows--transfer .wb-ep-c-sum { width: 280px; }
+.wb-ep-rows--transfer .wb-ep-c-act { width: 136px; }
+.wb-ep-amtinput { width: 110px; text-align: right; }
+.wb-ep-removebtn { margin-top: 4px; }
+/* 2027-01-02 页面精简：行内动作改文字链、底部改为常驻分组操作条（发起OA / 凭证 各含分别与合并） */
+.wb-ep-link { border: 0; background: none; padding: 0; color: var(--wb-acc); cursor: pointer; font: inherit; }
+.wb-ep-link:hover { text-decoration: underline; }
+.wb-ep-link:disabled { color: var(--wb-mute); cursor: not-allowed; text-decoration: none; }
+.wb-ep-actionbar { flex-wrap: wrap; row-gap: 8px; }
+.wb-ep-actionbar__info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wb-ep-actionbar .wb-confirm__input { width: 140px; display: inline-block; }
+.wb-ep-actgroup { display: inline-flex; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid var(--wb-line); }
+.wb-ep-actgroup__label { color: var(--wb-ink2); font-size: var(--wb-font-sm); }
 .wb-ep-rows--entrust .wb-ep-c-subj { width: 160px; }
 .wb-ep-rows--entrust .wb-ep-c-payee { width: 200px; }
 .wb-ep-rows--entrust .wb-ep-c-approved { width: 104px; }
@@ -1567,3 +1582,33 @@ section.wb-kvg__grp[data-key="外部写"] .wb-kvt__v { color: var(--wb-warn); fo
 .wb-table .wb-docsub__sep { color: var(--wb-line); }
 .wb-table .wb-docsub__tag { line-height: 17px; }
 .wb-table .wb-dash { color: var(--wb-mute); }
+
+/* 2026-12-31 经办人甲页签：单据表/预览表行数多时，卡片不参与 flex 收缩（否则操作行被裁掉、看不到「发起」按钮）；表格区各自纵向滚动 */
+[data-view="oa-operator_a"] { overflow-y: auto; }
+[data-view="oa-operator_a"] > .wb-ep-subcard,
+[data-view="oa-operator_a"] > .wb-ep-panel { flex: 0 0 auto; }
+[data-view="oa-operator_a"] .wb-ep-panel__scroll { max-height: 300px; overflow-y: auto; }
+/* 2026-12-31 经办人甲页签：表头右对齐与金额单元格一致（.wb-table th 默认左对齐覆盖了 .wb-ep-r） */
+.wb-table th.wb-ep-r, .wb-table td.wb-ep-r { text-align: right; }
+
+/* 2026-12-31 晚 备用金补足页签（oa-reserve）：同经办人甲——表格多时操作行不被裁掉、表格区各自纵向滚动；金额列右对齐 */
+[data-view="oa-reserve"] { overflow-y: auto; }
+[data-view="oa-reserve"] > .wb-ep-subcard,
+[data-view="oa-reserve"] > .wb-ep-panel { flex: 0 0 auto; }
+[data-view="oa-reserve"] .wb-ep-panel__scroll { max-height: 320px; overflow-y: auto; }
+.wb-rsv__table { table-layout: fixed; width: 100%; min-width: 1080px; }
+.wb-rsv-c-check { width: 44px; }
+.wb-rsv-c-seq { width: 46px; }
+.wb-rsv-c-date { width: 100px; }
+.wb-rsv-c-vno { width: 132px; }
+.wb-rsv-c-docno { width: 200px; }
+.wb-rsv-c-person { width: 84px; }
+.wb-rsv-c-kind { width: 116px; }
+.wb-rsv-c-summary { width: 200px; }
+.wb-rsv-c-money { width: 110px; }
+.wb-rsv-c-act { width: 132px; }
+.wb-rsv-c-num { width: 60px; }
+.wb-rsv-c-status { width: 96px; }
+
+/* 2026-12-31 晚 资金计划页签（oa-entrust，原独立页 EntrustPay 迁入 OA 流程第 8 个页签）：同经办人甲——整页纵向滚动，表格区内部各自滚动 */
+[data-view="oa-entrust"] { overflow-y: auto; }

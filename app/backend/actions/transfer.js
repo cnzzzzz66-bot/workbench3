@@ -7,6 +7,7 @@ const transferVoucher = require('../localwrite/transfer_voucher');
 const transferDecision = require('../localwrite/transferDecision');
 const transferDocBatch = require('../localwrite/transferDocBatch');
 const transferDocVoucher = require('../localwrite/transferDocVoucher');
+const transferManualRows = require('../localwrite/transferManualRows');
 
 module.exports = [
   {
@@ -78,5 +79,10 @@ module.exports = [
     id: 'transfer.docsVoucherGenerate', method: 'POST', path: '/api/transfer/docs/voucher',
     kind: 'local', target: 'wb', v3: true, desc: '单据化生成转账凭证草稿（写 voucher_draft，不写 NCC）',
     handler: transferDocVoucher.generate,
+  },
+  {
+    id: 'transfer.docsManualRows', method: 'POST', path: '/api/transfer/docs/manual-rows',
+    kind: 'local', target: 'wb', v3: true, desc: '工资社保单据手动明细行（按单据整表保存，写 JSON，刷新不丢）',
+    handler: transferManualRows.save,
   },
 ];

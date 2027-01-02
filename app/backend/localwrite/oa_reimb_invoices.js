@@ -21,9 +21,9 @@
  *     票只是「OA 里登记过」，还没进易税采集流程。status.js#collectionState
  *     会把这种票判成「待采集易税」，随后 collect_auto 的候选 SQL
  *     （JOIN oa_invoice_relation + collection_status<>'collected'）会自动接住。
- *   - invoice_type：OA 只给「全电发票」这种泛称，按 deduction.json 映射为 32（全电普票）。
- *     若实际是专票，下一轮易税同步（syncDaily.upsertInvoices 的 UPDATE 含 invoice_type）
- *     会按易税真实票种回写纠正。
+ *   - invoice_type：OA 只给「全电发票」这种泛称，分不清专票/普票，一律留空；
+ *     下一轮易税同步（syncDaily.upsertInvoices）按易税真实 inv_type 回写纠正。
+ *     只有 OA 明确写「全电发票（专用）」时才先落 31。
  *   - seller_name / seller_tax_no 留空：OA 明细不含销方，等易税同步补。
  *   - yishui_id 不写：OA 的 ysFdId 是 OA 自己发票库的主键，不是易税发票 ID，混用会造脏。
  *
@@ -39,8 +39,8 @@ const dbm = require('../repo/db');
 const VERSION = 'oa-reimb-inv-v2';
 const DEFAULT_LIMIT = 20;
 
-/** OA 票种文字 → deduction.json 的票种代码（只映射确定的两个，其余留空交给易税回写） */
-const TYPE_MAP = { '全电发票': '32', '电子发票': '32', '全电发票（专用）': '31', '全电发票(专用)': '31' };
+/** OA 票种文字 → deduction.json 的票种代码（只映射明确写了专票的；泛称「全电发票/电子发票」留空交给易税回写） */
+const TYPE_MAP = { '全电发票（专用）': '31', '全电发票(专用)': '31' };
 
 const toCents = v => {
   if (v == null || v === '') return null;

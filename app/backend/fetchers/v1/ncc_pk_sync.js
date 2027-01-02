@@ -44,7 +44,15 @@ const books = (argBooks.length ? argBooks : q.books().map(b => b.key));
         explanation: v.explanation || "",
         totalDebit: v.totaldebit,
       })).filter(v => v.pk);
-      if (!vouchers.length) throw new core.ExtError("EMPTY_UNEXPECTED", `${b.label} ${year} 年凭证为 0，拒绝更新索引`);
+      if (!vouchers.length) {
+        // 年度切换：当前年暂无新凭证属正常（如 1 月初），保留旧索引，不视为失败；历史年 0 张仍报错
+        if (year === new Date().getFullYear()) {
+          console.log(`⚠ ${b.label} ${year}: 0 张（年度切换后暂无新凭证，保留旧索引）`);
+          summary.push({ book: key, label: b.label, rows: 0, skipped: true, created: 0, changed: 0, deleted: 0 });
+          continue;
+        }
+        throw new core.ExtError("EMPTY_UNEXPECTED", `${b.label} ${year} 年凭证为 0，拒绝更新索引`);
+      }
 
       const s = pk.syncBook(db, key, year, vouchers);
       pk.save(db);

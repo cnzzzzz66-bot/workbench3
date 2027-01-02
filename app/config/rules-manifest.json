@@ -516,6 +516,51 @@
         "tests/rules/config.test.js",
         "tests/fixes/voucher_switch_20261227.test.js"
       ]
+    },
+    {
+      "key": "oaWaiver",
+      "file": "rules/oa-waiver.json",
+      "title": "OA 流程「豁免」页签（未完结流程按单号抓进工作台）",
+      "domain": "OA",
+      "loader": "config",
+      "note": "2026-12-31 用户拍板：OA 流程新增第 5 个页签「豁免」。针对未完结的自有 OA 流程，填写 OA 单据编号 → 抓 OA 详情（表单/单位）→ 写入工作台 oa_document 并重算状态，像正常单据一样处理（不剔除任何统计计数、不另造状态）。本文件只放单号格式、流程状态判定正则（办结/废弃）、快照与抓取工具相对路径、抓取超时与列表上限。",
+      "tests": [
+        "tests/rules/config.test.js",
+        "tests/fixes/oa_waiver_20261231.test.js"
+      ]
+    },
+    {
+      "key": "oaOperatorA",
+      "file": "rules/oa-operator_a.json",
+      "title": "OA 流程「经办人甲」页签（勾选报销单 → 发票明细 ×1.5 倒推单价 → 发起开票申请表）",
+      "domain": "OA",
+      "loader": "config",
+      "usedBy": [
+        "backend/localwrite/oa_operator_a.js",
+        "backend/domain/rules/operator_a.js",
+        "backend/lib/operator_a_invoice.js"
+      ],
+      "note": "2026-12-31 用户需求：OA 流程新增「经办人甲」页签（单据/税金/收款/借款/豁免之后），并从流程类型筛选片移除经办人甲（process-types.json#hideInFilter）。勾选经办人甲零星报销单（LFRLXFYBXD(ACF)）→ 抓 OA 表单内发票文件 → 解析发票明细 → 每行含税金额 = 源行价税合计(金额+税额) × 1.5（四舍五入到分），数量不变，单价 = 含税金额 ÷ 数量（截断 2 位小数、尾差不回调），不含税 = round(金额/1.13,2)，税额 = 金额 − 不含税，税率固定 13%；多张单据合并为一张「开票申请表（经办人甲）」，只暂存 OA 草稿箱不提交。",
+      "tests": [
+        "tests/rules/config.test.js",
+        "tests/fixes/oa_operator_a_20261231.test.js"
+      ]
+    },
+    {
+      "key": "oaReserve",
+      "file": "rules/oa-reserve.json",
+      "title": "OA 流程「备用金补足」页签（勾选凭证 → 预览 → 发起备用金补足表，暂存草稿箱）",
+      "domain": "OA",
+      "loader": "config",
+      "usedBy": [
+        "backend/localwrite/oa_reserve.js",
+        "tools/oa_reserve_fill.js"
+      ],
+      "note": "2026-12-31 晚用户拍板：备用金补足改为 OA 流程第 7 个页签（经办人甲同构），旧「备用金补足」页下线。候选口径不变（凭证贷方含 101201 外埠存款 + 关联 OA 单据，剔除预缴税款凭证与历史 BYJBZ 已补单据，保留人工忽略/标记已补）；按凭证勾选（同凭证单据整体进一张补足表）→ 预览 → 发起「备用金补足表」：填主表+明细行、写关联文档+摘要、逐行对账+全量回读、签章、N4 处理人、暂存 OA 草稿箱（只暂存不提交）。本文件只放 OA 模板/字段映射（主表+明细）、报销单位、账簿→部门映射、签章兜底附件、N4 处理人、已发起文案与超时。",
+      "tests": [
+        "tests/rules/config.test.js",
+        "tests/fixes/oa_reserve_20261231.test.js"
+      ]
     }
   ],
   "templates": [

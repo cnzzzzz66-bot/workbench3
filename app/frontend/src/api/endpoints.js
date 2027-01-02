@@ -125,6 +125,29 @@ export const api = {
     list: book => get('/api/v3/oa-loan/list', { book: book || null }),
     apply: body => request('/api/v3/oa-loan/apply', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
   },
+  // 2026-12-31：OA 流程「豁免」页签——未完结流程按 OA 单据编号抓详情写入工作台（按正常单据处理）。
+  //   list 只读；add / revoke 为本地写（默认干跑，apply:true 才落库；revoke 只在无下游时允许）。
+  waiver: {
+    list: book => get('/api/v3/oa-waiver/list', { book: book || null }),
+    add: body => request('/api/v3/oa-waiver/add', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
+    revoke: body => request('/api/v3/oa-waiver/revoke', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
+  },
+  // 2026-12-31：经办人甲页签（勾选经办人甲零星报销单 → 发票明细 ×1.5 倒推单价 → 发起开票申请表，只暂存 OA 草稿箱）
+  operator_a: {
+    context: book => get('/api/v3/oa-operator_a/context', { book: book || null }),
+    preview: body => request('/api/v3/oa-operator_a/preview', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
+    apply: body => request('/api/v3/oa-operator_a/apply', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
+    issued: book => get('/api/v3/oa-operator_a/issued', { book: book || null }),
+    issuedRefresh: body => request('/api/v3/oa-operator_a/issued-refresh', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
+  },
+  // 2026-12-31 晚：OA 流程「备用金补足」页签（与经办人甲同构：勾选待补凭证 → 预览 → 发起备用金补足表，只暂存 OA 草稿箱）
+  oaReserve: {
+    context: book => get('/api/v3/oa-reserve/context', { book: book || null }),
+    preview: body => request('/api/v3/oa-reserve/preview', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
+    apply: body => request('/api/v3/oa-reserve/apply', { method: 'POST', body: { trigger: 'ui', ...(body || {}) } }),
+    issued: book => get('/api/v3/oa-reserve/issued', { book: book || null }),
+    list: book => get('/api/v3/oa-reserve/list', { book: book || null }),
+  },
   // 2026-12-05：委托付款（资金计划 → NC-普通委托付款申请 OA 草稿）
   //   POST 三个动作都带 trigger:'ui'：后端 dispatch 只在看到该标记时接管，避免测试循环误触发真实抓取/写 OA。
   entrust: {
@@ -148,10 +171,15 @@ export const api = {
     // 2026-12-04 P10 §2.1：我的沟通（我参与）快照，原样返回、未分类
     comm: () => get('/api/transfer/comm'),
     // 2026-12-06 P10 §2.3 第二层：单据聚合（含 books/pending/excluded），待判单据列表的数据源
-    docs: () => get('/api/transfer/docs'),
+    // 2027-01-02：可带 { view:'unposted'|'open'|'all' }（工资社保在 OA 流程页签内参与范围筛选）
+    docs: (q) => get('/api/transfer/docs', q || {}),
+    // 2027-01-02 A：待处理单据队列的行级处置（与 transfer.docs.decide 同一接口，批量 items 形状）
+    docDecide: body => request('/api/transfer/docs/decide', { method: 'POST', body: { apply: true, ...(body || {}) } }),
     // 2026-12-06 P10 §2.4：单据化批次——createBatch/batchDetail/batches 本地写/读（target:'wb'）；
     // run 要 spawn fill.js 真写 OA（target:'oa'，dispatch 专项分支要 trigger:'ui'）。
     docBatchCreate: body => request('/api/transfer/docs/batch', { method: 'POST', body: { apply: true, ...(body || {}) } }),
+    // 2027-01-02：手动明细行按单据整表保存（写 data/oa/transfer_manual_rows.json，刷新网页不丢）
+    docManualRows: body => request('/api/transfer/docs/manual-rows', { method: 'POST', body: body || {} }),
     docBatchRun: id => request(`/api/transfer/docs/batch/${e(id)}/run`, { method: 'POST', body: { trigger: 'ui' } }),
     docBatchDetail: id => get(`/api/transfer/docs/batch/${e(id)}`),
     // 2026-12-07 P3：核对批次明细是否真在 OA 草稿箱（只读 OA + 写本地核对结果）。
@@ -169,6 +197,8 @@ export const api = {
     batches: ctx => get('/api/reserve/batches', scopeQuery(ctx)),
     batch: id => get(`/api/reserve/batch/${e(id)}`),
     issued: ctx => get('/api/reserve/issued', scopeQuery(ctx)),
+    // 2026-12-31 晚：备用金补足页签的「忽略 / 标记已补 / 恢复」沿用 2026-12-02 的本地写接口（写 v3_reserve_override，查询层已合并）
+    override: body => request('/api/reserve/override', { method: 'POST', body: body || {} }),
   },
   pending: { pool: ctx => get('/api/pending/pool', scopeQuery(ctx)) },
   oa: {
@@ -391,11 +421,12 @@ export const WRITES = {
   'vouchers.rewriteBatch': { label: '批量重新回写（退验收→重提→复验收）', method: 'POST', path: () => '/api/v3/vouchers/rewrite-batch', result: 'panel',
     target: r => `${(r && r.book) || ''} ${(r && (r.fiscal_year ?? r.fiscalYear)) || ''}-${(r && r.period) || ''} 第${(r && (r.voucher_no ?? r.voucherNo ?? r.id)) ?? '?'}号`.trim(),
     note: '对勾选凭证里「易税已验收、但期间 / 凭证号不是当前编号」的凭证逐张重写：取消验收 → 取消提交 → 补算抵扣 → 重提 → 恢复验收。每张独立处理，失败自动恢复到该张写入前；每张约 20 秒，一次最多 20 张。发票已认证/已验收（易税锁定）的票不再阻断，直接登记「已核实对应关系，按现有情况回写」；其余票易税现值刚好等于同期间另一张凭证的号时，确认无关可勾「强制改回」。' },
-  // 2026-12-14（用户第 1 条）：「重拉本月」——该期间凭证逐张从 NCC 重取分录覆盖本地。
+  // 2026-12-14（用户第 1 条）｜2027-01-02 改名「从 NCC 重拉分录」并范围化——月份区间（可跨年）或全量，
+  //   该范围凭证逐张从 NCC 重取分录覆盖本地。
   //   用途：NCC 里改过分录/拆过行、凭证号被重排后本地还留旧分录。每张都走单张重拉的同一套校验
   //   （PK 一致、借贷平衡），并逐张记 operation_log 的 before/after。
-  'vouchers.refreshPeriod': { label: '重拉本月', method: 'POST', path: () => '/api/v3/vouchers/refresh-period', result: 'panel',
-    note: '一步完成：先同步 NCC 的凭证编号（按凭证主键更新号码，并标出 NCC 已删除的凭证），再按新号把该期间每张本地凭证的分录更新为 NCC 当前内容（只改本地，不写 NCC / 易税）。逐张核对主键与借贷平衡，个别失败不影响其他凭证。结果只列出有变化的凭证，并给出改前 / 改后对比。' },
+  'vouchers.refreshPeriod': { label: '从 NCC 重拉分录', method: 'POST', path: () => '/api/v3/vouchers/refresh-period', result: 'panel',
+    note: '一步完成：先同步 NCC 的凭证编号（按凭证主键更新号码，并标出 NCC 已删除的凭证），再把所选范围（月份区间含首尾、可跨年，或全量）内每张本地凭证的分录更新为 NCC 当前内容（只改本地，不写 NCC / 易税）。逐张核对主键与借贷平衡，个别失败不影响其他凭证。结果只列出有变化的凭证，并给出改前 / 改后对比。选全量时后台运行（顶部横幅显示进度），完成后弹窗通知，期间可继续用其他页面。' },
   'closure.recheck': { label: '重新核对', method: 'POST', path: () => '/api/closure/recheck' },
   'sync.daily': { label: '每日同步', method: 'POST', path: () => '/api/sync/daily' },
   'sync.recalc': { label: '重算状态', method: 'POST', path: () => '/api/sync/recalc',
@@ -452,7 +483,7 @@ export const WRITES = {
 };
 // 2026-12-06 P10 §2.3 第二层：待判单据行级处置（写 v3_transfer_doc_decision，不碰 P3 只读移植层）。
 WRITES['transfer.docs.decide'] = { label: '处置', method: 'POST', path: () => '/api/transfer/docs/decide',
-  note: '把这一行判给某个板块（归入待发转账）、判定无需走板块直接发起转账，或人工忽略。只改本工作台的判定记录，不影响原数据；下次读取时按这张单据和行号生效。' };
+  note: '把这一行判给某个板块（归入工资社保）、判定无需走板块直接发起转账，或人工忽略。只改本工作台的判定记录，不影响原数据；下次读取时按这张单据和行号生效。' };
 // 2026-12-08：材料采购表单内发票文件抓取（CDP 读 OA 详情页 → 下载 → 上传易税 → 建票挂单 → 重算）。
 // 每日同步末尾已自动跑一次；手动补跑入口见上面 WRITES 里的 'oa.grabTickets'。
 
@@ -931,7 +962,7 @@ export const FORM_CONFIRM = {
   'transfer.docs.decide': {
     fields: [
       { k: 'action', label: '处置方式 *', ph: '请选择', opts: [
-        { v: 'board', label: '归入板块（进待发转账）' }, { v: 'transfer', label: '无需板块，直接发起转账' }, { v: 'ignore', label: '忽略' }] },
+        { v: 'board', label: '归入板块（进工资社保）' }, { v: 'transfer', label: '无需板块，直接发起转账' }, { v: 'ignore', label: '忽略' }] },
       { k: 'boardKey', label: '板块（仅"归入板块"需要）', ph: '请选择', opts: [
         { v: 'proj_a', label: '松岭' }, { v: 'proj_c', label: '梅园' }, { v: 'proj_e43', label: '枫林' }, { v: 'proj_b', label: '竹溪' }] },
       { k: 'note', label: '说明（可空）', ph: '如：标题里没写项目名，人工核对台账确认是松岭的' },
@@ -1121,19 +1152,46 @@ FORM_CONFIRM['vouchers.rewrite'] = {
 //   writes 与 BODY_OF['vouchers.rewriteBatch']。
 FORM_CONFIRM['vouchers.rewriteBatch'] = FORM_CONFIRM['vouchers.rewrite'];
 
-// 2026-12-14（用户第 1 条）：重拉本月。默认填本月（本机日期），可改期间/账簿 ——
-//   月初补上月、或只想重拉某一个项目账簿时不用另找入口。
+// 2027-01-02：全量重拉的后台进度（GET /api/v3/vouchers/refresh-period/status）——
+//   _page.js 在全量后台运行期间每 2 秒轮询一次，把「第 X/N 张 · 当前凭证」打到顶部横幅。
+export const refreshPeriodStatus = () => get('/api/v3/vouchers/refresh-period/status');
+
+// 2026-12-14（用户第 1 条）｜2027-01-02 范围化：原「重拉本月」单月表单升级为区间/全量选择——
+//   默认 上月 ~ 本月（月初补上月是最高频场景），可改成任意月份区间（含首尾、可跨年）、勾全量、
+//   或只重拉某一个项目账簿。旧单月用法等价于把起止填成同一个月。
 FORM_CONFIRM['vouchers.refreshPeriod'] = {
   load: () => {
     const d = new Date();
-    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const ym = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
+    const prev = new Date(d.getFullYear(), d.getMonth() - 1, 1);
     return [
-      { k: 'period', label: '期间（年-月）*', v: ym, ph: '如 2026-12' },
-      { k: 'book', label: '账簿（可空＝全部）', v: '', ph: '空＝该期间所有账簿；只重拉一个项目时填该账簿代号（见设置页账簿列表）' },
+      { k: 'mode', label: '重拉范围 *', ph: '请选择',
+        opts: [
+          { v: 'range', label: '月份区间（含首尾，可跨年）' },
+          { v: 'all', label: '全量（本地全部期间的凭证，后台运行约 10 分钟，完成会提示）' },
+        ] },
+      // 2027-01-02：选「全量」时起止月份没有意义，showIf 控制显隐（_page.js#fieldVisible）
+      { k: 'periodFrom', label: '起始期间（年-月）', v: ym(prev), ph: '如 2026-12',
+        showIf: fs => String((fs.find(x => x.k === 'mode') || {}).v || 'range') !== 'all' },
+      { k: 'periodTo', label: '结束期间（年-月）', v: ym(d), ph: '如 2027-01',
+        showIf: fs => String((fs.find(x => x.k === 'mode') || {}).v || 'range') !== 'all' },
+      { k: 'book', label: '账簿（可空＝全部）', v: '', ph: '空＝范围内所有账簿；只重拉一个项目时填该账簿代号（见设置页账簿列表）' },
     ];
   },
-  body: b => ({ apply: true, trigger: 'ui', period: String(b.period || '').trim(), book: String(b.book || '').trim() || null }),
-  validate: b => (/^\d{4}-\d{2}$/.test(String(b.period || '').trim()) ? null : '期间必须写成 年-月，如 2026-12'),
+  body: b => {
+    const all = String(b.mode || 'range') === 'all';
+    return { apply: true, trigger: 'ui', all,
+      periodFrom: String(b.periodFrom || '').trim(), periodTo: String(b.periodTo || '').trim(),
+      book: String(b.book || '').trim() || null };
+  },
+  validate: b => {
+    if (String(b.mode || 'range') === 'all') return null;
+    const ok = s => /^\d{4}-\d{2}$/.test(String(s || '').trim());
+    if (!ok(b.periodFrom) || !ok(b.periodTo)) return '期间必须写成 年-月，如 2026-12';
+    const n = s => Number(String(s).trim().slice(0, 4)) * 100 + Number(String(s).trim().slice(5, 7));
+    if (n(b.periodFrom) > n(b.periodTo)) return '起始期间不能晚于结束期间';
+    return null;
+  },
 };
 
 FORM_CONFIRM['settings.formInvoice'] = {

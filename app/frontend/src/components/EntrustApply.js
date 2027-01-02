@@ -10,6 +10,8 @@
 //   后端：GET /api/v3/entrust-plan/docs · POST /api/v3/entrust-plan/refresh · POST /api/v3/entrust-hist/refresh
 //        POST /api/v3/entrust-pay/batch · POST /api/v3/entrust-pay/batch/:id/run · GET /api/v3/entrust-pay/batch/:id
 //        POST /api/v3/entrust-pay/batch/:id/verify
+//   2026-12-31 晚：从独立路由页（pages/EntrustPay.js）迁入 OA 流程第 8 个页签「资金计划」→ components/EntrustApply.js，
+//   根节点改为 .wb-ep-page[data-view="oa-entrust"]（与经办人甲/备用金补足同构，挂 tab.component）。
 //   2026-12-18 用户第 2 条：本页是独立路由组件（不经 _page.js），原来根节点直接是 .wb-page，
 //   既没有 .wb-page__left 的内边距/滚动，表格也没有 .wb-table-scroll 容器，整页贴边、右侧被裁、
 //   不能滚动。现改为与其它页面同一套骨架（.wb-page > .wb-page__left > .wb-table-wrap /
@@ -17,7 +19,7 @@
 import { reactive, computed, onMounted, onBeforeUnmount, watch } from '../vue.js';
 import { api } from '../api/endpoints.js';
 import { app, toast, notify } from '../stores/app.js';
-import BatchConfirm from '../components/BatchConfirm.js';
+import BatchConfirm from './BatchConfirm.js';
 
 const toCents = (s) => {
   const n = Number(String(s == null ? '' : s).replace(/,/g, ''));
@@ -27,8 +29,10 @@ const yuan2 = (c) => (c == null ? '--' : (c / 100).toFixed(2));
 const money = (c) => (c == null ? '--' : (c / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
 
 export default {
-  name: 'EntrustPay',
+  name: 'EntrustApply',
   components: { BatchConfirm },
+  // 2026-12-31 晚：挂 OA 页签后 _page.js 会传 data/ctx（tab.component），声明 props 避免 fallthrough 到根节点
+  props: { data: { type: Object, default: null }, ctx: { type: Object, default: null } },
   setup() {
     const st = reactive({
       loading: false, error: '', fetchedAt: '', book: '', docs: [], unmatched: [], otherProjectDocs: 0,
@@ -202,8 +206,7 @@ export default {
       load, refreshPlans, refreshHist, askConfirm, submit, verify, money, yuan2, toCents,
     };
   },
-  template: `<div class="wb-page" data-view="entrust-pay">
-  <section class="wb-page__left wb-ep-page">
+  template: `<div class="wb-ep-page wb-entrust" data-view="oa-entrust">
     <div class="wb-page__bar">
       <div class="wb-page__actions">
         <button type="button" class="wb-btn" data-variant="primary" :disabled="st.refreshing || st.histRefreshing" @click="refreshPlans">{{ st.refreshing ? '抓取中…' : '刷新资金计划' }}</button>
@@ -361,6 +364,5 @@ export default {
         </li>
       </ul>
     </BatchConfirm>
-  </section>
 </div>`,
 };

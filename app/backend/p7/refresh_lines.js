@@ -153,6 +153,8 @@ async function refreshVoucherLinesByParams({ body }) {
 
 /** 单次「按期间重拉」的凭证张数上限：兜底防误点全库，超过就要求按账簿分批 */
 const PERIOD_MAX = 300;
+/** 2027-01-02 范围化：月份区间 / 全量是显式选择的操作，上限放宽到 2000（兜底防误点仍在，超了会提示收窄范围） */
+const RANGE_MAX = 2000;
 
 /**
  * 2026-12-14（用户第 1 条）POST /api/v3/vouchers/refresh-period —— 「重拉本月」按钮。
@@ -160,8 +162,10 @@ const PERIOD_MAX = 300;
  * 与逐张刷新**同一套实现**（复用 doRefresh：PK 一致性校验、借贷平衡校验、审计日志一条不少），
  * 只是把"该期间本地全部未消失凭证"排成队列逐张跑。用途：NCC 里改过分录/拆过行，或凭证号被重排。
  *
- * 参数：{ period: 'YYYY-MM', book?: 'proj_a', apply: true, trigger: 'ui' }
- *   - 不给 book = 该期间所有在库账簿；
+ * 参数（2027-01-02 范围化，原「重拉本月」升级为「从 NCC 重拉分录」）：
+ *   { periodFrom: 'YYYY-MM', periodTo: 'YYYY-MM', book?: 'proj_a', all?: true, apply: true, trigger: 'ui' }
+ *   - 区间含首尾、可跨年；all:true = 全量（本地全部期间）；旧的单月 period 仍兼容（等价 from=to=period）；
+ *   - 不给 book = 范围内所有在库账簿；
  *   - apply:false 只比对不写（前端默认走 apply:true，因为动作就叫"重拉"）；
  *   - 必须带 trigger:'ui'：这条会真去翻 NCC，防测试/脚本误触。
  * 返回：{ ok, period, total, changed, unchanged, failed:[{book,period,no,code,message}], items:[...], sync:{...}, ms }
@@ -254,59 +258,120 @@ function summarizeNccSync(r) {
   };
 }
 
+/**
+ * 2027-01-02：全量/区间重拉的实时进度（进程内单例）。
+ *   千张级后台跑的时候前端横幅轮询 GET /api/v3/vouchers/refresh-period/status 读它，
+ *   展示「第 X/N 张 · 当前凭证」——之前只有已运行秒数，中间过程完全看不见（用户实测反馈）。
+ *   只在 apply=true 且有清单时更新；running=false 后 finishedAt/message 保留最后一次结果。
+ */
+const refreshProgress = { running: false, done: 0, total: 0, current: '', changed: 0, failed: 0, startedAt: null, finishedAt: null, message: '' };
+function refreshPeriodStatus() { return { ...refreshProgress, seconds: refreshProgress.running && refreshProgress.startedAt ? Math.round((Date.now() - refreshProgress.startedAt) / 1000) : null }; }
+
 async function refreshPeriod({ body, _deps } = {}) {
   const b = body || {};
-  const m = /^(\d{4})-(\d{2})$/.exec(String(b.period || '').trim());
-  if (!m) throw err('PARAM_INVALID', 'period 应为 YYYY-MM（如 2026-12）');
   const apply = b.apply === true;
   if (apply && b.trigger !== 'ui') throw err('FORBIDDEN', '强制重拉必须带 trigger:"ui"（防脚本误触）');
-  const fy = Number(m[1]);
-  const pm = Number(m[2]);
   const book = String(b.book || '').trim() || null;
 
-  // 2026-12-15（用户要求，一步到位）：点「重拉本月」先自动同步 NCC 号段，再重拉分录。
-  //   仅 apply=true 触发；apply=false 的只比对保持纯读（不联网、不写库）。
-  //   号段同步失败 → 直接 SYNC_FAILED 中止，不做任何分录写入（避免又跑出 29 张混合失败）。
+  // 2027-01-02 范围化：periodFrom~periodTo（含首尾，可跨年）或 all:true 全量；旧单月 period 兼容（等价 from=to）
+  const isAll = b.all === true || String(b.mode || '').trim() === 'all';
+  const YM = s => /^(\d{4})-(\d{2})$/.exec(String(s || '').trim());
+  const mf = YM(b.periodFrom), mt = YM(b.periodTo), legacy = YM(b.period);
+  let rangeSql = null, rangeArgs = [], rangeText = '全量（本地全部期间）', legacySingle = false;
+  const fromYm = mf || legacy, toYm = mt || legacy;
+  if (!isAll) {
+    if (!fromYm || !toYm) throw err('PARAM_INVALID', '期间范围应为 YYYY-MM（periodFrom / periodTo），或 all:true 表示全量');
+    const ymk = ym => Number(ym[1]) * 100 + Number(ym[2]);
+    if (ymk(fromYm) > ymk(toYm)) throw err('PARAM_INVALID', `起始期间 ${fromYm[0]} 不能晚于结束期间 ${toYm[0]}`);
+    rangeSql = 'fiscal_year*100+CAST(period AS INTEGER) BETWEEN ? AND ?';
+    rangeArgs = [ymk(fromYm), ymk(toYm)];
+    rangeText = `${fromYm[0]} ~ ${toYm[0]}`;
+    legacySingle = !mf && !mt && !!legacy;   // 旧调用方只传 period：沿用原 300 张上限
+  }
+
+  // 2026-12-15（用户要求，一步到位）：重拉前先自动同步 NCC 号段，再重拉分录。
+  //   2027-01-02 范围化：同步可能给本地带入新凭证，所以要同步的年度按「所选范围」推、不按同步前的本地库推——
+  //   区间 = 起止之间的每个自然年；全量 = 本地在库的全部年度（同步前）。旧单月行为等价（只涉及一个年度）。
+  //   仅 apply=true 触发；apply=false 保持纯读。号段同步失败 → 直接 SYNC_FAILED 中止，不做任何分录写入。
   let sync = null;
   if (apply) {
     const syncer = (_deps && typeof _deps.syncNcc === 'function') ? _deps.syncNcc : defaultNccSync;
-    let r;
-    try { r = await syncer({ year: fy, trigger: b.trigger || 'ui' }); }
-    catch (e) {
-      const code = e && e.code ? `${e.code}：` : '';
-      throw err('SYNC_FAILED', `重拉前同步 NCC 凭证号段失败，未开始重拉分录（本地分录未改动）：${code}${String((e && e.message) || e).slice(0, 300)}`);
+    let years, skippedYears = [];
+    {
+      // 2027-01-02 修正（11:13 全量实测 SHRINK_SUSPECT）：syncDaily 的缩水熔断基线是全表（ncc_voucher 总数），
+      //   单年同步只对"占绝对多数的年"安全 —— 占比过低的年（如 2025 仅 56/695）逐簿索引一旦有簿查空，
+      //   all 剧减必触熔断（SHRINK_SUSPECT 74.7%），整个重拉被误伤中止。
+      //   口径：占比 < 50% 的年度跳过号段同步（历史年重排极罕见，靠 doRefresh 的 PK 一致性校验兜底，
+      //   号真变了会明确报 CONFLICT_VERSION，不会静默写错）。占比达标才逐个同步。
+      const dB0 = dbm.open(cfg());
+      let byYear;
+      try { byYear = dB0.prepare('SELECT fiscal_year y, COUNT(*) c FROM v3_ncc_voucher_active GROUP BY fiscal_year').all(); }
+      finally { dB0.close(); }
+      const totalActive = byYear.reduce((s, r) => s + Number(r.c), 0);
+      const ratioOf = y => { const r = byYear.find(x => Number(x.y) === y); return r && totalActive ? Number(r.c) / totalActive : 0; };
+      const want = isAll
+        ? byYear.map(r => Number(r.y))
+        : (() => { const out = []; for (let y = Number(fromYm[1]); y <= Number(toYm[1]); y++) out.push(y); return out; })();
+      // 库全空（totalActive=0，如测试环境/新装）保持 2026-12-15 契约：先同步再列清单，无基线可缩水；
+      // 库非空时，占比 < 50% 的年跳过（其索引一旦有簿查空必触全表基线熔断）
+      years = want.filter(y => totalActive === 0 || ratioOf(y) >= 0.5).sort((a, b) => a - b);
+      skippedYears = want.filter(y => !(totalActive === 0 || ratioOf(y) >= 0.5)).sort((a, b) => a - b);
     }
-    sync = summarizeNccSync(r);
+    const parts = [];
+    for (const y of years) {
+      let r;
+      try { r = await syncer({ year: y, trigger: b.trigger || 'ui' }); }
+      catch (e) {
+        const code = e && e.code ? `${e.code}：` : '';
+        throw err('SYNC_FAILED', `重拉前同步 NCC 凭证号段失败（${y} 年），未开始重拉分录（本地分录未改动）：${code}${String((e && e.message) || e).slice(0, 300)}`);
+      }
+      parts.push(summarizeNccSync(r));
+    }
+    sync = {
+      ok: true, years, skippedYears,
+      fetched: parts.reduce((s, p) => s + p.fetched, 0),
+      inserted: parts.reduce((s, p) => s + p.inserted, 0),
+      updated: parts.reduce((s, p) => s + p.updated, 0),
+      vanishedMarked: parts.reduce((s, p) => s + p.vanishedMarked, 0),
+      vanishedRevived: parts.reduce((s, p) => s + p.vanishedRevived, 0),
+      indexFailed: parts.reduce((s, p) => s + p.indexFailed, 0),
+      cardsFail: parts.reduce((s, p) => s + p.cardsFail, 0),
+      ms: parts.reduce((s, p) => s + p.ms, 0),
+    };
   }
 
   const dB = dbm.open(cfg());
   let list;
   try {
+    const where = rangeSql ? `WHERE ${rangeSql}` : '';
     list = (book
-      ? dB.prepare(`SELECT book, period, voucher_no FROM v3_ncc_voucher_active
-          WHERE fiscal_year=? AND CAST(period AS INTEGER)=? AND book=? ORDER BY book, CAST(voucher_no AS INTEGER)`).all(fy, pm, book)
-      : dB.prepare(`SELECT book, period, voucher_no FROM v3_ncc_voucher_active
-          WHERE fiscal_year=? AND CAST(period AS INTEGER)=? ORDER BY book, CAST(voucher_no AS INTEGER)`).all(fy, pm));
+      ? dB.prepare(`SELECT book, period, voucher_no, fiscal_year FROM v3_ncc_voucher_active
+          ${where ? `${where} AND` : 'WHERE'} book=? ORDER BY fiscal_year, CAST(period AS INTEGER), book, CAST(voucher_no AS INTEGER)`).all(...rangeArgs, book)
+      : dB.prepare(`SELECT book, period, voucher_no, fiscal_year FROM v3_ncc_voucher_active
+          ${where} ORDER BY fiscal_year, CAST(period AS INTEGER), book, CAST(voucher_no AS INTEGER)`).all(...rangeArgs));
   } finally { dB.close(); }
 
-  const period = `${m[1]}-${m[2]}`;
-  const head = { ok: true, apply, version: 'p7-refresh-period-v1', action: 'refresh-voucher-period', period, book, sync };
-  const syncNote = sync
+  const head = { ok: true, apply, version: 'p7-refresh-period-v2', action: 'refresh-voucher-period', range: rangeText, book, sync };
+  const syncNote = sync && sync.years && sync.years.length
     ? `；重拉前已同步 NCC 号段：查回 ${sync.fetched} 张、新增 ${sync.inserted}、更新号段/主数据 ${sync.updated}、标消失 ${sync.vanishedMarked}`
+      + (sync.skippedYears && sync.skippedYears.length ? `；${sync.skippedYears.join('/')} 年在库占比过低，跳过号段同步（该年凭证号若在 NCC 侧被重排，重拉会以 PK 校验报错明确提示，不会写错）` : '')
     : '';
-  if (!list.length) return { ...head, total: 0, changed: 0, unchanged: 0, failed: [], items: [], message: `${period} 本地没有凭证，无需重拉${syncNote}` };
-  if (list.length > PERIOD_MAX) {
-    throw err('PARAM_LIMIT', `${period} 有 ${list.length} 张凭证，超过单次上限 ${PERIOD_MAX} 张，请按账簿分批重拉`);
+  const cap = legacySingle ? PERIOD_MAX : RANGE_MAX;
+  if (!list.length) return { ...head, total: 0, changed: 0, unchanged: 0, failed: [], items: [], message: `${rangeText} 本地没有凭证，无需重拉${syncNote}` };
+  if (list.length > cap) {
+    throw err('PARAM_LIMIT', `${rangeText} 有 ${list.length} 张凭证，超过单次上限 ${cap} 张，请收窄期间范围或按账簿分批重拉`);
   }
 
   const t0 = Date.now();
+  if (apply) Object.assign(refreshProgress, { running: true, done: 0, total: list.length, current: '', changed: 0, failed: 0, startedAt: t0, finishedAt: null, message: '' });
   let changed = 0, unchanged = 0;
   const failed = [];
   const items = [];
   for (const v of list) {
     const title = `${v.book} ${String(v.period).padStart(2, '0')} 期 第 ${v.voucher_no} 号`;
+    if (apply) refreshProgress.current = title;
     try {
-      const r = await doRefresh({ book: v.book, period: v.period, no: v.voucher_no, year: fy, apply });
+      const r = await doRefresh({ book: v.book, period: v.period, no: v.voucher_no, year: v.fiscal_year, apply });
       const beforeRows = r.localBeforeRows || [];
       const afterRows = apply ? (r.localAfterRows || []) : (r.nccRows || []);
       const changes = diffLines(beforeRows, afterRows);
@@ -330,8 +395,14 @@ async function refreshPeriod({ body, _deps } = {}) {
       failed.push({ book: v.book, period: String(v.period), no: v.voucher_no, code, message });
       items.push({ title, ready: false, stateText: '失败', blockers: [`${code}：${message}`] });
     }
+    if (apply) Object.assign(refreshProgress, { done: changed + unchanged + failed.length, changed, failed: failed.length });
   }
   const summary = { total: list.length, changed, unchanged, failed: failed.length, ms: Date.now() - t0 };
+  if (apply) Object.assign(refreshProgress, {
+    running: false, finishedAt: Date.now(),
+    message: failed.length ? `${summary.total} 张：${changed} 张有变化、${unchanged} 张无变化、${failed.length} 张失败`
+      : `${summary.total} 张：${changed} 张有变化、${unchanged} 张无变化`,
+  });
   return {
     ...head, ok: failed.length === 0 || changed + unchanged > 0, ...summary, failed, items,
     message: failed.length ? `${summary.total} 张：${changed} 张分录有变化、${unchanged} 张无变化、${failed.length} 张失败（见下）`
@@ -341,6 +412,6 @@ async function refreshPeriod({ body, _deps } = {}) {
 }
 
 module.exports = {
-  refreshLines, refreshVoucherLinesByParams, refreshPeriod,
-  _internal: { parseLines, diffLines, lineText, summarizeNccSync },
+  refreshLines, refreshVoucherLinesByParams, refreshPeriod, refreshPeriodStatus,
+  _internal: { parseLines, diffLines, lineText, summarizeNccSync, refreshProgress },
 };

@@ -1,0 +1,61 @@
+{
+  "version": "oa-reserve-v1",
+  "note": "OA 流程「备用金补足」页签（2026-12-31 晚用户拍板，与经办人甲同构）：候选=凭证贷方含 101201 外埠存款 + 关联 OA 单据（剔除预缴税款凭证、历史 BYJBZ 已补单据，保留人工忽略/标记已补）；按凭证勾选（同凭证单据整体进一张补足表）→ 预览 → 发起「备用金补足表」：填主表+明细行、写关联文档+摘要、逐行对账+全量回读、签章、N4 处理人、暂存 OA 草稿箱（只暂存不提交）。字段 ID 取自 oa-base oa_form_map.json（备用金补足表 / 付款信息）。",
+  "templateId": "OAID0022",
+  "addUrl": "http://www.oa.example.com/km/review/km_review_main/kmReviewMain.do?method=add&fdTemplateId=OAID0022",
+  "resultDocNoPattern": "BYJBZ\\d{9,}",
+  "list": {
+    "limit": 300,
+    "recordsLimit": 30
+  },
+  "staleMinutes": 15,
+  "fields": {
+    "main": {
+      "date": "fd_3c3b901bb3bd18",
+      "unitId": "fd_3c3f3127032d92.id",
+      "unitName": "fd_3c3f3127032d92.name",
+      "deptId": "fd_3c3f31201e6354.id",
+      "deptName": "fd_3c3f31201e6354.name",
+      "periodFrom": "fd_3c3b8fd0e37848",
+      "periodTo": "fd_3c3b8fd1e9860a",
+      "total": "fd_3c3f3ab9d99590"
+    },
+    "detailTable": "TABLE_DL_fd_3c61a2628ccf5c",
+    "detailTableKey": "fd_3c61a2628ccf5c",
+    "detail": {
+      "date": "fd_3c3f32184543c8",
+      "person": "fd_3c3f325d01a2c6",
+      "summary": "fd_3c3f32633e8e60",
+      "payDate": "fd_3c3f326640357c",
+      "amount": "fd_3c3f326c1f1e6a",
+      "kind": "fd_3c3f32b20e2d40",
+      "relation": "fd_3c3f3a54a72366"
+    }
+  },
+  "unit": {
+    "id": "OAID0004",
+    "name": "示例建工集团第二分公司"
+  },
+  "departments": {
+    "proj_a": {
+      "id": "OAID0009",
+      "name": "【示例建工】示例发电改造项目"
+    }
+  },
+  "signFdAttId": "OAID0014",
+  "handler": {
+    "_note": "备用金补足表 N4「项目经理部主办会计员组」是 mustModify 节点：暂存前须把处理人写进 sysWfBusinessForm.fdAdditionsParameterJson（机制见 oa-base §5）。",
+    "nodeId": "N4",
+    "id": "OAID0023",
+    "name": "项目负责人",
+    "orgAttributes": "handlerIds:handlerNames"
+  },
+  "issued": {
+    "_note": "已发起清单 = 历史 reserve_issued.json 的 BYJBZ 补足表 + 本表发起记录（pending/saved）+ OA 我的流程里单号命中 resultDocNoPattern 或标题含 titlePattern 的（按 fdId/docNo 去重）。",
+    "titlePattern": "备用金补足表",
+    "draftLabel": "OA 草稿（未编号）",
+    "draftStatusLabel": "草稿未提交",
+    "doneStatusLabel": "已办结",
+    "statusDonePattern": "结束|归档"
+  }
+}

@@ -13,7 +13,7 @@ import { keyAction } from '../lib/keys.js';
 import { applyChipOrder, moveChip, loadChipOrder, saveChipOrder } from '../lib/chipOrder.js';
 import { usePageQuery } from '../lib/usePageQuery.js';
 import { useRowDrawer } from '../lib/useRowDrawer.js';
-import { api, performWrite, WRITES, previewBatch, BATCH_CONFIRM_KEYS, DECISION_CONFIRM, PREVIEW_CONFIRM_KEYS, previewTransferVoucher, INFO_CONFIRM_KEYS, previewRefresh, FORM_CONFIRM, FILE_CONFIRM_KEYS, setRunAllProgress } from '../api/endpoints.js';
+import { api, performWrite, WRITES, previewBatch, BATCH_CONFIRM_KEYS, DECISION_CONFIRM, PREVIEW_CONFIRM_KEYS, previewTransferVoucher, INFO_CONFIRM_KEYS, previewRefresh, FORM_CONFIRM, FILE_CONFIRM_KEYS, setRunAllProgress, refreshPeriodStatus } from '../api/endpoints.js';
 import DataTable from '../components/DataTable.js';
 import KpiBar from '../components/KpiBar.js';
 import DetailDrawer from '../components/DetailDrawer.js';
@@ -33,21 +33,26 @@ import CostChoiceModal from '../components/CostChoiceModal.js';
 // 2026-12-11：候选很多、需要搜索的表单字段（如关联单据 300 张）用可搜索下拉，原生 select 只能滚
 import SearchSelect from '../components/SearchSelect.js';
 
+// 2027-01-02：确认金额文本归一化——千位逗号、空格、¥ 符号、末尾 0 都可忽略（后端同样归一化比较）
+const normMoney = (s) => {
+  const t = String(s == null ? '' : s).replace(/[,\s，¥￥]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t).toFixed(2);
+};
+
 // 2026-12-21 F6：抽屉「去处理」跳转目标（按页面名）
 // 2026-12-23 用户裁决：流程详情里的「去待判单据」按钮无意义、不会用到 → 删除（exceptions / oa 两项）。
 const PAGE_NEXT = {
   pending: { label: '去凭证中心', target: 'vouchers' },
   invoices: { label: '去凭证中心', target: 'vouchers' },
   vouchers: { label: '去发票中心', target: 'invoices' },
-  transfer: { label: '去资金计划', target: 'entrustpay' },
-  reserve: { label: '去待发转账', target: 'transfer' },
+  // 2026-12-31 晚：资金计划迁入 OA 流程页签（?tab=entrust），项目维护并入财务看板页签（?tab=project），旧路由 key 下线
+  transfer: { label: '去资金计划', target: 'oa', query: { tab: 'entrust' } },
   reimb: { label: '去凭证中心', target: 'vouchers' },
   compare: { label: '去月度结转', target: 'closing' },
   closing: { label: '去凭证中心', target: 'vouchers' },
   closure: { label: '去凭证中心', target: 'vouchers' },
-  entrustpay: { label: '去待发转账', target: 'transfer' },
   board: { label: '去今日简报', target: 'index' },
-  project: { label: '去财务看板', target: 'board' },
 };
 // 2026-12-18：needChoice 两种形态——options 型（选成本科目）/ input 型（收工程款填上交公司管理费比例等）
 const hasNeedChoice = (e) => !!(e && e.needChoice && (
@@ -293,7 +298,7 @@ export function definePage(def) {
       const { drawer, openRow, refreshDrawer, focusRow, closeDrawer } = useRowDrawer({ rows, rowKeyOf, detail, ctx });
       // 2026-12-21 F6：抽屉基础动作——去处理（按页面映射下一步）；「看口径」实测没必要已删
       const drawerNextLabel = computed(() => (PAGE_NEXT[def.name] ? PAGE_NEXT[def.name].label : ''));
-      function goDrawerNext() { const n = PAGE_NEXT[def.name]; if (n) navigate(n.target, {}); }
+      function goDrawerNext() { const n = PAGE_NEXT[def.name]; if (n) navigate(n.target, n.query || {}); }
       const sections = computed(() => {
         if (!drawer.row) return [];
         const d = detail.value;
@@ -504,6 +509,12 @@ export function definePage(def) {
       }
       /** 模板里显示计数：null/undefined 一律 0（Vue 模板不写 ??，避免不同构建的表达式差异） */
       function n0(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+      /** 2027-01-02：表单字段可带 showIf —— 按当前已填的值决定显隐（如全量重拉时隐藏起止月份）。
+       *  showIf 接收 confirm.fields 数组，用 v-show 而不是 v-if：字段值保留，隐藏后提交不带错参数。 */
+      function fieldVisible(f) {
+        if (!f || typeof f.showIf !== 'function') return true;
+        try { return !!f.showIf(confirm.fields || []); } catch (e) { return true; }
+      }
       /** 2026-12-07 P5：一键四类的轮询进度写进确认框 note（全局单例，只认当前确认框的 key） */
       setRunAllProgress(job => {
         if (!job || confirm.key !== 'reimb.runAll') return;
@@ -713,8 +724,8 @@ export function definePage(def) {
         if (!confirm.open || confirm.busy) return;
         const w = WRITES[confirm.key] || {};
         // 建批次：金额必须逐字对上（后端也会拦，这里先拦一次避免无谓请求）
-        if (confirm.needText && (!confirm.totalText || confirm.previewError || String(confirm.text || '').trim() !== confirm.totalText)) {
-          toast(`确认金额不符：请输入本批次合计 ${confirm.totalText || '（未取到，请取消后重试）'}`, 'warn');
+        if (confirm.needText && (!confirm.totalText || confirm.previewError || normMoney(confirm.text) !== normMoney(confirm.totalText))) {
+          toast(`确认金额不符：请输入本批次合计 ${confirm.totalText || '（未取到，请取消后重试）'}（千位逗号、末尾 0 可省略）`, 'warn');
           return;
         }
         if (confirm.needInfo && confirm.infoError) { toast('读取刷新说明失败：' + confirm.infoError, 'danger'); return; }
@@ -784,17 +795,34 @@ export function definePage(def) {
         // 2026-12-14：一键四类也是 5–8 分钟（四类串行跑 CDP），同样登记；key 固定，和
         //   setRunAllProgress 里的 updateTask('reimb.runAll') 对齐（该动作没有勾选行可拼）。
         const longKeys = new Set(['transfer.run', 'reserve.run', 'oa.grabTickets']);
+        // 2027-01-02：全量重拉（从 NCC 重拉分录 · 全量）千张级约 10 分钟 —— 登记全局任务条（顶部横幅），
+        // 确认框点完立即收起，完成时 toast + 弹结果面板；期间可继续用其他页面（与一键四类同一套体验）。
+        const bgAllRefresh = key0 === 'vouchers.refreshPeriod' && String((confirm.formValues || {}).mode || '') === 'all';
         const taskKey = key0 === 'reimb.runAll' ? 'reimb.runAll'
-          : (longKeys.has(key0) ? `${key0}:${confirm.rows.map(r => r && r.id).join(',')}` : null);
+          : (bgAllRefresh ? key0 : (longKeys.has(key0) ? `${key0}:${confirm.rows.map(r => r && r.id).join(',')}` : null));
         if (taskKey) {
           const n = confirm.rows.length;
-          beginTask({ key: taskKey, label: key0 === 'reimb.runAll' ? '一键发起四类（准备中）' : `${w.label || '执行'}${n ? `（${n} 个批次）` : ''}` });
+          beginTask({ key: taskKey, label: key0 === 'reimb.runAll' ? '一键发起四类（准备中）'
+            : (bgAllRefresh ? `${w.label || '执行'} · 全量（后台运行，完成后提示）`
+              : `${w.label || '执行'}${n ? `（${n} 个批次）` : ''}`) });
+          // 2027-01-02：全量重拉后台跑千张级，横幅只显示秒数等于看不见中间过程（用户实测反馈）——
+          //   每 2 秒轮询后端进度接口，把「第 X/N 张 · 当前凭证」打进横幅；主请求返回后由 finally 清理。
+          if (bgAllRefresh) {
+            const timer = setInterval(async () => {
+              if (confirm.busy !== true) { clearInterval(timer); return; }
+              try {
+                const s = await refreshPeriodStatus();
+                if (!s || !s.running) return;   // 完成瞬间以 toast + 结果面板为准，横幅交给 finally 清
+                updateTask(taskKey, `${w.label || '执行'} · ${Number(s.done) || 0}/${Number(s.total) || '?'} 张${s.current ? ' · 当前：' + s.current : ''}（已改 ${Number(s.changed) || 0}，失败 ${Number(s.failed) || 0}）`);
+              } catch (e) { /* 轮询失败不打扰主流程 */ }
+            }, 2000);
+          }
         }
         // 2026-12-14：body 提到 try 外面 —— catch 里要拿它给「选成本科目后重发」留底，
         //   块级 let 在 catch 里访问不到（会 ReferenceError，选择框永远弹不出来）。
         let body = {};
         try {
-          if (w.result === 'panel') { result.open = true; result.loading = true; result.title = w.label || ''; result.note = w.note || ''; result.data = null; result.error = ''; }
+          if (w.result === 'panel') { result.title = w.label || ''; result.note = w.note || ''; result.data = null; result.error = ''; result.loading = true; if (!bgAllRefresh) result.open = true; }
           body = confirm.needText ? { apply: true, confirm: String(confirm.text || '').trim(), ...(confirm.key === 'transfer.batch' && confirm.date ? { date: confirm.date } : {}) } : {};
           if (confirm.needForm) {
             // 表单型 = 用户已在确认框里核对过字段，直接 apply（后端默认干跑）
@@ -842,9 +870,18 @@ export function definePage(def) {
           }
           // 2026-12-14：一键四类要等 5–8 分钟，确认框留着会像界面卡死。点确认即收起，
           // 进度改由顶部横幅（liveTasks）承载，结果以 toast 报 —— 面板关了也不丢反馈。
-          if (key0 === 'reimb.runAll') confirm.open = false;
+          if (key0 === 'reimb.runAll' || bgAllRefresh) confirm.open = false;
           const r = await performWrite(confirm.key, confirm.rows, body, writeInfo.value);
-          if (w.result === 'panel') { result.data = (r && r[0]) || null; result.loading = false; toast(String(w.label || '') + '：已返回结果', 'ok'); }
+          if (w.result === 'panel') {
+            result.data = (r && r[0]) || null; result.loading = false;
+            const head0 = (r && r[0]) || {};
+            if (bgAllRefresh) {
+              // 2027-01-02：全量后台跑完 —— toast 通知（带后端汇总）+ 弹结果面板（改前/改后明细），不是干巴巴一句"已返回结果"
+              result.open = true;
+              const msg = String(head0.message || '');
+              toast(`全量重拉完成${msg ? '：' + msg : ''}`, Number(head0.failed) ? 'warn' : 'ok', 30000);
+            } else toast(String(w.label || '') + '：已返回结果', 'ok');
+          }
           else {
             const s = summarizeSubmit(r);
             // 一键四类的结果是多行明细（哪类已暂存/无单/失败），5 秒看不完，给 30 秒
@@ -864,6 +901,10 @@ export function definePage(def) {
             try { window.dispatchEvent(new CustomEvent('wb:transfer-refresh-started')); } catch (e) { /* ignore */ }
             return;   // 后台任务：不等结果，列表等 done 事件再由组件触发 reload
           }
+          // 2027-01-02：抓取我的沟通也是后台任务（抓 OA 列表→附件→OCR，约 4–40 秒）。提交返回时
+          // 后台才刚开始跑，若立即 load 拿到的还是旧快照（用户反馈「重抓了我的沟通增量没进来」）。
+          // 这里轮询后台状态，等 comm 任务结束再清缓存重载列表；期间用户点「刷新」也能立刻看到已写入的数据。
+          if (confirm.key === 'transfer.comm') { pollCommRefresh(); return; }
           // 2026-12-10：写成功后先丢掉本模块所有缓存页签的数据，再强制重取当前页签。
           //   否则切回别的页签（load 走 cache 命中）看到的还是写之前的行 —— 典型表现就是
           //   「上传完发票，回凭证页那行还写着待上传发票」，非重开一次抽屉不可。
@@ -887,6 +928,34 @@ export function definePage(def) {
           if (taskKey) endTask(taskKey);
           confirm.busy = false; confirm.open = false;
         }
+      }
+
+      // 2027-01-02：抓取我的沟通为后台任务。「抓取我的沟通」提交成功后轮询后台状态，
+      // 等 comm 结束再清缓存重载本页（否则 POST 返回瞬间重载，后台还没抓完，看到的还是旧快照）。
+      let commPollLeft = 0;
+      function pollCommRefresh() {
+        clearTimeout(commPollLeft);
+        toast('已开始抓取我的沟通，完成后自动刷新本页…', 'info', 4000);
+        let tries = 0;
+        const tick = async () => {
+          tries++;
+          try {
+            const d = await api.transfer.refreshStatus();
+            const c = d && d.comm;
+            if (c && c.running && tries < 240) { commPollLeft = setTimeout(tick, 1500); return; }
+            if (c && c.state === 'failed') {
+              toast('抓取我的沟通失败：' + (c.error || '原因见日志'), 'danger', 15000);
+              return;
+            }
+            notify('我的沟通已更新，正在刷新列表…', 'ok', 5000);
+            clearCache();
+            await load(true);
+            try { window.dispatchEvent(new CustomEvent('wb:write-done', { detail: { key: 'transfer.comm' } })); } catch (e) { /* ignore */ }
+          } catch (e) {
+            if (tries < 240) commPollLeft = setTimeout(tick, 1800);
+          }
+        };
+        commPollLeft = setTimeout(tick, 1000);
       }
 
       /** 2026-12-14：分包「未归类」——用户选完成本科目后带 subjectChoice 重发生成。
@@ -995,7 +1064,7 @@ export function definePage(def) {
 
       return { def, tabs, tabKey, tab, st, kpiKey, chipKey, chip2Key, kpis, lead, chips, chips2, rows, allRows: allRowsRaw, columns, pageWrites, rowWrites, rowActions, runRowAction, batchWrites, chipWrites, askChipWrite, sumLabel, errText, errState,
         viewDef, viewVal, onView, onChip2,
-        drawer, detail, sections, dTitle, dCode, dMeta, openRow, focusRow, closeDrawer, drawerNextLabel, goDrawerNext, selectTab, onKpi, onChip, onChipDragStart, onChipDragOver, onChipDrop, onChipDragEnd, askWrite, askPreview, dry, dryTitle, confirm, confirmLabel, confirmNote, confirmTargets, doConfirm, toggleIssued, n0, sourceWin, openSource, onPickFiles,
+        drawer, detail, sections, dTitle, dCode, dMeta, openRow, focusRow, closeDrawer, drawerNextLabel, goDrawerNext, selectTab, onKpi, onChip, onChipDragStart, onChipDragOver, onChipDrop, onChipDragEnd, askWrite, askPreview, dry, dryTitle, confirm, confirmLabel, confirmNote, confirmTargets, doConfirm, toggleIssued, n0, fieldVisible, sourceWin, openSource, onPickFiles,
         vcCurrent, vcNeedNote, onVerifyKind, onVerifyBasis, vcMoney, vcSignedMoney,
         setInvoiceType, loadFormPlan, fiTotal, fiMoney,
         result, pageActions, runAction, draftPop, openDraftPop, costChoice, pickCost,
@@ -1066,7 +1135,7 @@ export function definePage(def) {
         <template #extra>
           <div v-if="confirm.needForm" class="wb-confirm__extra">
             <div class="wb-confirm__grid">
-              <label v-for="f in confirm.fields" :key="f.k" class="wb-confirm__field" :class="{ 'wb-confirm__field--wide': f.searchable }">
+              <label v-for="f in confirm.fields" :key="f.k" v-show="fieldVisible(f)" class="wb-confirm__field" :class="{ 'wb-confirm__field--wide': f.searchable }">
                 <span>{{ f.label }}</span>
                 <!-- 2026-12-11：候选多且要能搜的字段走可搜索下拉（组件目录里的搜索选择器） -->
                 <SearchSelect v-if="f.searchable" :model-value="f.v" :opts="f.opts || []" :remote="f.remote"

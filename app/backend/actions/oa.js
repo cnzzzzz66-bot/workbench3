@@ -12,6 +12,9 @@ const oaReceipt = require('../localwrite/oa_receipt');
 const oaLoan = require('../localwrite/oa_loan');
 const oaPrint = require('../localwrite/oa_print');
 const oaInterest = require('../localwrite/oa_interest');
+const oaWaiver = require('../localwrite/oa_waiver');
+const oaOperatorA = require('../localwrite/oa_operator_a');
+const oaReserve = require('../localwrite/oa_reserve');
 
 module.exports = [
   {
@@ -131,5 +134,91 @@ module.exports = [
     id: 'oa.interestVoucher', method: 'POST', path: '/api/v3/oa-interest/voucher',
     kind: 'local', target: 'wb', v3: true, desc: '项目计息：按计息行生成凭证草稿（参考松岭 9期48号凭证口径）',
     handler: oaInterest.generateVoucher,
+  },
+  // 2026-12-31：OA 流程板块「豁免」页签（第 5 个页签）——针对未完结的自有 OA 流程，填 OA 单据编号 →
+  //   抓 OA 详情写入工作台（oa_document + 表单字段）并按正常单据重算状态；不剔除任何统计口径。
+  //   列表只读；add/revoke 为本地写（默认干跑，apply:true 落库，写 operation_log 留痕）。
+  {
+    id: 'oa.waiverList', method: 'GET', path: '/api/v3/oa-waiver/list',
+    kind: 'read', v3: true, desc: '豁免：已登记豁免清单（只读，按当前账簿过滤）',
+    handler: oaWaiver.list,
+  },
+  {
+    id: 'oa.waiverAdd', method: 'POST', path: '/api/v3/oa-waiver/add',
+    kind: 'local', target: 'wb', v3: true,
+    desc: '豁免：按 OA 单据编号抓取未完结流程详情并写入工作台（默认干跑，apply:true 落库）',
+    handler: oaWaiver.add,
+  },
+  {
+    id: 'oa.waiverRevoke', method: 'POST', path: '/api/v3/oa-waiver/revoke',
+    kind: 'local', target: 'wb', v3: true,
+    desc: '豁免：撤销登记（仅限尚无下游的豁免单，默认干跑，apply:true 落库）',
+    handler: oaWaiver.revoke,
+  },
+  // 2026-12-31：OA 流程板块「经办人甲」页签（第 6 个页签）——勾选经办人甲零星报销单 → 读单据表单里的发票文件
+  //   解析发票明细 → 每行价税合计×1.5、数量不变、单价倒推 → 发起「开票申请表（经办人甲）」（只暂存 OA 草稿箱）。
+  //   preview/apply 同为 ops（gate 要求 body.trigger==='ui'，测试循环不带 trigger 落 writeDenied 403）。
+  {
+    id: 'oa.operator_aContext', method: 'GET', path: '/api/v3/oa-operator_a/context',
+    kind: 'read', v3: true, desc: '经办人甲：源单据清单（含发票解析缓存摘要）+ 发起记录（只读）',
+    handler: oaOperatorA.context,
+  },
+  {
+    id: 'oa.operator_aPreview', method: 'POST', path: '/api/v3/oa-operator_a/preview',
+    kind: 'ops', target: 'oa', v3: true,
+    desc: '经办人甲：解析勾选单据的发票文件并预览开票明细（×1.5、数量不变、单价倒推；不落库）',
+    gate: (ctx) => !!(ctx && ctx.body && ctx.body.trigger === 'ui'),
+    handler: (ctx) => oaOperatorA.preview({ body: ctx.body, cfg: ctx.cfg }),
+  },
+  {
+    id: 'oa.operator_aApply', method: 'POST', path: '/api/v3/oa-operator_a/apply',
+    kind: 'ops', target: 'oa', v3: true,
+    desc: '经办人甲：发起开票申请表（经办人甲）（OA 填表 + 签章 + 暂存草稿箱）',
+    gate: (ctx) => !!(ctx && ctx.body && ctx.body.trigger === 'ui'),
+    handler: (ctx) => oaOperatorA.apply({ body: ctx.body, cfg: ctx.cfg }),
+  },
+  {
+    id: 'oa.operator_aIssued', method: 'GET', path: '/api/v3/oa-operator_a/issued',
+    kind: 'read', v3: true, desc: '经办人甲：已发开票清单（本地 KPSQ + 发起记录草稿 + OA 我的流程里审批未结束的；只读快照）',
+    handler: oaOperatorA.issued,
+  },
+  {
+    id: 'oa.operator_aIssuedRefresh', method: 'POST', path: '/api/v3/oa-operator_a/issued-refresh',
+    kind: 'ops', target: 'oa', v3: true,
+    desc: '经办人甲：刷新已发开票（刷 OA 我的流程快照 + 补抓审批中开票申请表金额，只读 OA）',
+    gate: (ctx) => !!(ctx && ctx.body && ctx.body.trigger === 'ui'),
+    handler: (ctx) => oaOperatorA.refreshIssued({ body: ctx.body, cfg: ctx.cfg }),
+  },
+  // 2026-12-31 晚：OA 流程板块「备用金补足」页签（第 7 个页签，与经办人甲同构）——勾选待补凭证 → 预览
+  //   （主表 + 明细行按业务日期升序 + 警告）→ 发起「备用金补足表」（填表 + 关联文档 + 签章 + N4 处理人 + 暂存 OA 草稿箱）。
+  //   preview/apply 同为 ops（gate 要求 body.trigger==='ui'，测试循环不带 trigger 落 writeDenied 403）。
+  {
+    id: 'oa.reserveContext', method: 'GET', path: '/api/v3/oa-reserve/context',
+    kind: 'read', v3: true, desc: '备用金补足：候选单据行 + 发起记录 + 已发起（只读）',
+    handler: oaReserve.context,
+  },
+  {
+    id: 'oa.reservePreview', method: 'POST', path: '/api/v3/oa-reserve/preview',
+    kind: 'ops', target: 'oa', v3: true,
+    desc: '备用金补足：预览勾选凭证的补足表明细（主表 + 明细行 + 警告；不落库）',
+    gate: (ctx) => !!(ctx && ctx.body && ctx.body.trigger === 'ui'),
+    handler: (ctx) => oaReserve.preview({ body: ctx.body, cfg: ctx.cfg }),
+  },
+  {
+    id: 'oa.reserveApply', method: 'POST', path: '/api/v3/oa-reserve/apply',
+    kind: 'ops', target: 'oa', v3: true,
+    desc: '备用金补足：发起备用金补足表（OA 填表 + 关联文档 + 签章 + 暂存草稿箱）',
+    gate: (ctx) => !!(ctx && ctx.body && ctx.body.trigger === 'ui'),
+    handler: (ctx) => oaReserve.apply({ body: ctx.body, cfg: ctx.cfg }),
+  },
+  {
+    id: 'oa.reserveList', method: 'GET', path: '/api/v3/oa-reserve/list',
+    kind: 'read', v3: true, desc: '备用金补足：发起记录（只读）',
+    handler: oaReserve.list,
+  },
+  {
+    id: 'oa.reserveIssued', method: 'GET', path: '/api/v3/oa-reserve/issued',
+    kind: 'read', v3: true, desc: '备用金补足：已发起清单（历史 BYJBZ + 发起记录 + OA 我的流程；只读快照）',
+    handler: oaReserve.issued,
   },
 ];

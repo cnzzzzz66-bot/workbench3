@@ -58,18 +58,65 @@ function filterSince(rows, since) {
   return since ? rows.filter((r) => String(r.createTime || '') >= since) : rows;
 }
 
-/** 详情页 HTML → 附件清单（upload_list_tr 结构） */
+/**
+ * 详情页 HTML → 附件清单
+ * 2027-01-02 实测修正：沟通详情页的附件区是 JS 渲染的 Swf_AttachmentObject，不是静态
+ * upload_list_tr 表格——页面里只有
+ *   attachmentObject_xxx.addDoc("文件名","fdId",true,"mime","size",…)
+ * 原正则只认 upload_list_tr 行，永远匹配不到 → attachments 恒空 → 附件下载/OCR/XCC 分摊表
+ * 整条链都没跑起来。这里以 addDoc 为主，旧静态表格形态保留兼容。
+ */
 function parseAttachments(html) {
   const out = [];
-  const re = /<tr[^>]*id="upload_list_tr[^"]*"[^>]*>([\s\S]*?)<\/tr>/g;
+  const seen = new Set();
+  const push = (name, fileId) => {
+    const n = strip(name || '');
+    const id = String(fileId || '');
+    if (!n) return;
+    const k = `${id}|${n}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({ name: n, fileId: id });
+  };
+  const src = String(html || '');
   let m;
-  while ((m = re.exec(String(html || '')))) {
+  // ① 沟通详情页实际形态：addDoc("文件名(JSON 字符串，含 \uXXXX 转义)","32位 fdId",…)
+  const addRe = /\.addDoc\(\s*("(?:[^"\\]|\\.)*")\s*,\s*["']([0-9a-f]{32})["']/g;
+  while ((m = addRe.exec(src))) {
+    let name = '';
+    try { name = JSON.parse(m[1]); } catch (e) { name = String(m[1]).slice(1, -1); }
+    push(name, m[2]);
+  }
+  // ② 兼容旧静态表格形态（upload_list_tr 行）
+  const re = /<tr[^>]*id="upload_list_tr[^"]*"[^>]*>([\s\S]*?)<\/tr>/g;
+  while ((m = re.exec(src))) {
     const block = m[1];
     const name = strip((block.match(/<a[^>]*>([\s\S]*?)<\/a>/) || [])[1] || '');
     const fileId = ((block.match(/fileId=([\w-]+)/) || block.match(/id="([\w]{20,})"/) || [])[1]) || '';
-    if (name) out.push({ name, fileId });
+    if (name) push(name, fileId);
   }
   return out;
+}
+
+/**
+ * 详情页 HTML → 「办理依据」关联流程 fdId（2027-01-02）
+ * 沟通帖正文常带「办理依据：流程管理:车辆燃油及高速费用统计表…」链接（kmReviewMain.do?method=view&fdId=…）。
+ * 在办流程还没进已办清单（oa_done.json）时，原表只能靠这个 fdId 直接抓——否则该帖会永远卡在 needs_table。
+ */
+function parseSourceFdId(html) {
+  const m = String(html || '').match(/kmReviewMain\.do\?method=view&(?:amp;)?fdId=([0-9a-f]{32})/i);
+  return m ? m[1] : '';
+}
+
+/**
+ * 详情页 HTML → 沟通帖精确发表时间（2027-01-02 用户反馈：排序不能忽略时分）
+ * 列表接口 docCreateTime 只有日期（2026-12-31），详情页正文才有「贾梦媛 发表于2026-12-31 15:51」。
+ * 返回 "YYYY-MM-DD HH:MM"，解析不到返回 ''（下游回落列表日期）。
+ */
+function parsePostedAt(html) {
+  const text = strip(String(html || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' '));
+  const m = text.match(/发表于\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/);
+  return m ? `${m[1]} ${m[2]}` : '';
 }
 
 function writeJsonAtomic(file, obj) {
@@ -114,6 +161,8 @@ async function fetchComm(opt = {}) {
       try {
         const detail = await http.get(`/km/collaborate/km_collaborate_main/kmCollaborateMain.do?method=view&fdId=${r.fdId}`, cookie);
         r.attachments = parseAttachments(detail.body);
+        r.sourceFdId = parseSourceFdId(detail.body);
+        r.postedAt = parsePostedAt(detail.body) || r.postedAt || '';
       } catch (e) { r.attachments = []; r.attError = e.message; }
       if (i % 10 === 0) log(`  ${i}/${rows.length}`);
     }
@@ -154,4 +203,4 @@ if (require.main === module) {
     .catch((e) => { console.error('抓取我的沟通失败：', e.message); process.exit(1); });
 }
 
-module.exports = { strip, oneMonthAgo, mapRows, filterSince, parseAttachments, fetchComm, run, parseArgs, LIST_URL, DEFAULT_OUT, DEFAULT_FULL_OUT };
+module.exports = { strip, oneMonthAgo, mapRows, filterSince, parseAttachments, parseSourceFdId, parsePostedAt, fetchComm, run, parseArgs, LIST_URL, DEFAULT_OUT, DEFAULT_FULL_OUT };

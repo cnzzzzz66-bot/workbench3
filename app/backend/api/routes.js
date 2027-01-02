@@ -193,6 +193,7 @@ const ROUTES_V3 = [
   // localwrite 分流）；run 要 spawn fill.js 真写 OA（target:'oa'，走 dispatch.js 专项分支，
   // 见该文件 transfer-docs-batch 注释）。
   actions.route('transfer.docsBatchCreate'), // POST /api/transfer/docs/batch
+  actions.route('transfer.docsManualRows'), // POST /api/transfer/docs/manual-rows（手动明细行持久化）
   ['GET', '/api/transfer/docs/batch/:id', g(c => Q.transferDocBatchDetail(p(c, 'id')))],
   ['GET', '/api/transfer/docs/batches', g(() => Q.transferDocBatches())],
   actions.route('ops.transferDocsBatchRun'),
@@ -247,10 +248,13 @@ const ROUTES_V3 = [
   // 放 V3 而不是 ROUTES：2.1 只有批次汇总接口（/api/invoices/handover/batches），
   // 没有明细接口，ROUTES 必须与 2.1 逐条同序（tests/api/auth.test.js 守着）。
   ['GET', '/api/invoices/handover/batches/:batchNo', g(c => Q.invoicesHandoverBatchDetail(p(c, 'batchNo'), q(c)))],
-  // 2026-12-14（用户第 1 条）：「重拉本月」——按期间把本地凭证逐张从 NCC 重取分录并覆盖本地
+  // 2026-12-14（用户第 1 条）：「从 NCC 重拉分录」（原「重拉本月」，2027-01-02 范围化）——
+  // 按月份区间（可跨年）或全量，把本地凭证逐张从 NCC 重取分录并覆盖本地
   // （复用 p7/refresh_lines.js#doRefresh：PK 一致性 + 借贷平衡校验 + 审计日志）。
   // 放 V3 而不是 ROUTES：2.1 无此接口，ROUTES 必须与 2.1 逐条同序（tests/api/auth.test.js 守着）。
-  ['POST', '/api/v3/vouchers/refresh-period', w('ncc', '重拉本月分录：该期间凭证逐张从 NCC 重取并覆盖本地分录')],
+  ['POST', '/api/v3/vouchers/refresh-period', w('ncc', '从 NCC 重拉分录：按月份区间/全量把本地凭证逐张从 NCC 重取并覆盖本地分录')],
+  // 2027-01-02：全量重拉的实时进度（进程内单例）——后台跑千张级时前端横幅轮询它展示「第 X/N 张 · 当前凭证」
+  ['GET', '/api/v3/vouchers/refresh-period/status', g(() => require('../p7/refresh_lines').refreshPeriodStatus(), null, '从 NCC 重拉分录的后台进度（只读）')],
   // 2026-12-15：批量重新回写（凭证页勾选多张凭证，逐张走 p7/rewrite.js 同一套五步：退验收→取消提交→补算抵扣→重提→复验收，
   // 单张约 20 秒；放 V3 而不是 ROUTES：2.1 无此接口，ROUTES 必须与 2.1 逐条同序（tests/api/auth.test.js 守着）。
   ['POST', '/api/v3/vouchers/rewrite-batch', w('yishui', '批量重新回写易税（逐张五步，带补偿）')],
@@ -333,6 +337,25 @@ const ROUTES_V3 = [
   actions.route('vouchers.switchDraft'), // POST /api/vouchers/drafts/:id/switch
   // 2026-12-28：项目计息生成凭证草稿（参考松岭 9期48号凭证；只写本地 voucher_draft，不写 NCC）
   actions.route('oa.interestVoucher'), // POST /api/v3/oa-interest/voucher
+  // 2026-12-31：OA 流程板块「豁免」页签——未完结流程按 OA 单据编号抓详情写入工作台（第 5 个页签）。
+  // 放 V3：2.1 无这三条，ROUTES 必须与 2.1 逐条同序（tests/api/auth.test.js 守着）。
+  actions.route('oa.waiverList'), // GET /api/v3/oa-waiver/list
+  actions.route('oa.waiverAdd'), // POST /api/v3/oa-waiver/add
+  actions.route('oa.waiverRevoke'), // POST /api/v3/oa-waiver/revoke
+  // 2026-12-31：OA 流程板块「经办人甲」页签（单据/税金/收款/借款/豁免之后）——勾选经办人甲零星报销单 → 发票明细 ×1.5 → 发起开票申请表（只暂存 OA 草稿箱）。
+  // 放 V3：2.1 无这三条，ROUTES 必须与 2.1 逐条同序（tests/api/auth.test.js 守着）。
+  actions.route('oa.operator_aContext'), // GET /api/v3/oa-operator_a/context
+  actions.route('oa.operator_aPreview'), // POST /api/v3/oa-operator_a/preview
+  actions.route('oa.operator_aApply'), // POST /api/v3/oa-operator_a/apply
+  actions.route('oa.operator_aIssued'), // GET /api/v3/oa-operator_a/issued
+  actions.route('oa.operator_aIssuedRefresh'), // POST /api/v3/oa-operator_a/issued-refresh
+  // 2026-12-31 晚：OA 流程板块「备用金补足」页签（经办人甲之后，第 7 个页签）——勾选待补凭证 → 预览 → 发起备用金补足表（只暂存 OA 草稿箱）。
+  // 放 V3：2.1 无这几条，ROUTES 必须与 2.1 逐条同序（tests/api/auth.test.js 守着）。
+  actions.route('oa.reserveContext'), // GET /api/v3/oa-reserve/context
+  actions.route('oa.reservePreview'), // POST /api/v3/oa-reserve/preview
+  actions.route('oa.reserveApply'), // POST /api/v3/oa-reserve/apply
+  actions.route('oa.reserveList'), // GET /api/v3/oa-reserve/list
+  actions.route('oa.reserveIssued'), // GET /api/v3/oa-reserve/issued
 ];
 
 function compile(pth) {

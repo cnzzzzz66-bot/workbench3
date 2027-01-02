@@ -31,6 +31,12 @@ const T_BATCH_DIR = path.join(APP_ROOT, 'data', 'transfer_batch');
 const R_BATCH_DIR = path.join(APP_ROOT, 'data', 'reserve_batch');
 
 const yuan = c => (Number(c || 0) / 100).toFixed(2);
+/** 确认文本归一化（2027-01-02）：千位逗号/空格/¥ 可忽略、末尾 0 可省略；非法返回 null */
+const normMoney = (s) => {
+  const t = String(s == null ? '' : s).replace(/[,\s，¥￥]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t).toFixed(2);
+};
 
 /** 只读查询层（候选来自 2.1 快照 JSON，经 legacy 服务读取；本模块不改它们） */
 function Q() { return require('../app/queries'); }
@@ -107,7 +113,7 @@ function transferBatch({ body }) {
       hint: '预览：以上为将要写入批次的内容（未写文件、未写库）。确认合计金额无误后再提交，提交时需逐字输入合计金额。',
     };
   }
-  if (String(b.confirm == null ? '' : b.confirm).trim() !== yuan(totalCents)) {
+  if (normMoney(b.confirm) !== yuan(totalCents)) {
     throw err('CONFIRM_MISMATCH', `确认文本不符：请输入本批次金额合计 ${yuan(totalCents)}`);
   }
 
@@ -184,7 +190,7 @@ function reserveBatch({ body }) {
       hint: '预览：以上为将要写入补足表的内容（未写文件、未写库）。提交时需逐字输入合计金额。',
     };
   }
-  if (String(b.confirm == null ? '' : b.confirm).trim() !== yuan(totalCents)) {
+  if (normMoney(b.confirm) !== yuan(totalCents)) {
     throw err('CONFIRM_MISMATCH', `确认文本不符：请输入本批合计 ${yuan(totalCents)}`);
   }
 

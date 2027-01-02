@@ -383,4 +383,4 @@ async function grabBatch({ body } = {}) {
   });
 }
 
-module.exports = { grab, grabDoc, grabBatch, _internals: { exprForDocs, listAttachments, invoiceJudge, candidates, DEFAULT_TYPES, VERSION } };
+module.exports = { grab, grabDoc, grabBatch, _internals: { exprForDocs, listAttachments, downloadAttachment, invoiceJudge, candidates, DEFAULT_TYPES, VERSION } };

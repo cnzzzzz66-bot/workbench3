@@ -33,8 +33,10 @@ export function statusFacetKpis(d, _map, field = 'status') {
 export function processTypeChips(d) {
   const f = facet(d, 'processType');
   const order = (app.labels && app.labels.processTypeOrder) || [];
+  const hidden = new Set((app.labels && app.labels.processTypeHidden) || []);
   const rank = t => { const i = order.indexOf(t); return i < 0 ? Number.MAX_SAFE_INTEGER : i; };
   return Object.entries(f)
+    .filter(([t]) => !hidden.has(t))
     .sort((a, b) => rank(a[0]) - rank(b[0]) || String(a[0]).localeCompare(String(b[0])))
     .map(([t, n]) => ({ key: 'pt:' + t, label: label('processType', t).label, count: n, where: { 'f.processType': t } }));
 }

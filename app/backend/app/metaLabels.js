@@ -71,6 +71,8 @@ function buildLabels(cfg) {
     defaults: lb.defaults || {},
     processType: mapObj(pt, (v, k) => (v && (v.name || v.label)) || k),
     processTypeOrder,
+    // 2026-12-31 用户口径：经办人甲不再放流程类型筛选片，改到 OA 流程页签（单据/税金/收款/借款/豁免/经办人甲）之后
+    processTypeHidden: Object.keys(pt).filter(k => pt[k] && pt[k].hideInFilter === true),
     // 2026-12-25 用户裁决：非账务类流程（合同评审/经办人甲/其他）列表显示业务主要信息、详情只展示主要信息+OA 表单，不显示处理状态/进度/打印/凭证链
     oaLayout: {
       documentTypes: need(layoutRule.documentTypes, 'oa-flow-layout.json#documentTypes').map(String),

@@ -102,9 +102,70 @@ function planOne(row, existing) {
   };
 }
 
+/** 2027-01-02：合并生成凭证——把所选的同项目多行合并成 1 张凭证草稿（多行分录汇总）。
+ *  限制：至少 2 行、同一项目（同一账簿）；任一行有阻断（已生成过/模板未命中/缺明细等）整张阻断。 */
+function mergePlans(rows, plans) {
+  const blockers = [];
+  const warnings = [];
+  const boards = [...new Set(rows.map(r => r.boardKey || ''))];
+  const labels = [...new Set(rows.map(r => r.boardLabel || r.boardKey || ''))];
+  if (rows.length < 2) blockers.push({ code: 'merge_min_rows', message: '合并生成凭证至少需要 2 行' });
+  if (boards.length > 1) blockers.push({ code: 'merge_multi_project', message: `合并生成凭证要求同一个项目，当前包含：${labels.join('、')}` });
+  const summaries = [];
+  plans.forEach((p, i) => {
+    if (p.summary && !summaries.includes(p.summary)) summaries.push(p.summary);
+    for (const bl of (p.blockers || [])) blockers.push({ code: bl.code, message: `${rows[i].boardLabel || ''}·${rows[i].summary || ''}：${bl.message}` });
+    for (const w of (p.warnings || [])) if (!warnings.some(x => x.message === w.message)) warnings.push(w);
+  });
+  // 同一账簿才合并分录：按（方向 + 科目 + 辅助 + 现金流项目）汇总金额，借贷各自合计后校验平衡
+  const lines = [];
+  if (boards.length <= 1) {
+    const idx = new Map();
+    for (const p of plans) {
+      for (const l of (p.lines || [])) {
+        const key = [l.side, l.subjectCode, JSON.stringify(l.aux || null), l.cf || ''].join('|');
+        const hit = idx.get(key);
+        if (hit) {
+          hit.amountCents += Number(l.amountCents || 0);
+          if (l.cf) hit.cfAmountCents = Number(hit.cfAmountCents || 0) + Number(l.cfAmountCents || 0);
+        } else {
+          const copy = { ...l };
+          if (l.aux) copy.aux = { ...l.aux };
+          if (l.cf) copy.cfAmountCents = Number(l.cfAmountCents || 0);
+          idx.set(key, copy);
+          lines.push(copy);
+        }
+      }
+    }
+  }
+  const summary = summaries.join('；') || '合并凭证';
+  for (const l of lines) l.summary = summary;
+  const total = rows.reduce((s, r) => s + Number(r.amountCents || 0), 0);
+  const debit = lines.filter(l => l.side === 'debit').reduce((s, l) => s + Number(l.amountCents || 0), 0);
+  const credit = lines.filter(l => l.side === 'credit').reduce((s, l) => s + Number(l.amountCents || 0), 0);
+  if (lines.length && debit !== credit) {
+    blockers.push({ code: 'merged_unbalanced', message: `合并分录借贷不平（借 ${(debit / 100).toFixed(2)} / 贷 ${(credit / 100).toFixed(2)}），不生成` });
+  }
+  const first = plans[0];
+  const today = new Date().toLocaleDateString('sv-SE');
+  const period = today.slice(0, 7);
+  return {
+    merge: true,
+    mergedFrom: rows.map(r => ({ docKey: r.docKey, rowIndex: r.rowIndex })),
+    docKey: first.docKey, rowIndex: first.rowIndex, boardKey: first.boardKey, boardLabel: first.boardLabel,
+    book: first.book, bookLabel: first.bookLabel, summary, kind: '合并',
+    templateKey: 'merged', templateLabel: `合并凭证（${rows.length} 行）`,
+    amountCents: total, amountText: (total / 100).toFixed(2), voucherDate: today, period,
+    existingDraft: null,
+    lines, warnings, blockers,
+    ready: blockers.length === 0,
+  };
+}
+
 /**
  * POST /api/transfer/docs/voucher
- * body: { apply, items: [{docKey,rowIndex,boardKey,boardLabel,summary,kind,amountCents,detail}] }
+ * body: { apply, merge?, items: [{docKey,rowIndex,boardKey,boardLabel,summary,kind,amountCents,detail}] }
+ *   merge=true 时把 items 合并成 1 张凭证草稿（同一项目、至少 2 行），否则每行各生成 1 张。
  */
 function generate({ body } = {}) {
   const b = body || {};
@@ -116,17 +177,63 @@ function generate({ body } = {}) {
   try { existing = existingVouchers(roDb); } finally { try { roDb.close(); } catch (e) { /* ignore */ } }
 
   const plans = rows.map(r => planOne(r, existing));
+  const briefLines = p => p.lines.map(l => ({ side: l.side, subjectCode: l.subjectCode, subjectName: l.subjectName, amountCents: l.amountCents }));
   if (b.apply !== true) {
-    return { apply: false, plans: plans.map(p => ({ ...p, lines: p.lines.map(l => ({ side: l.side, subjectCode: l.subjectCode, subjectName: l.subjectName, amountCents: l.amountCents })) })), hint: '预览：不写库。确认无误后再生成。' };
+    if (b.merge === true) {
+      const merged = mergePlans(rows, plans);
+      return { apply: false, merge: true, plans: [{ ...merged, lines: briefLines(merged) }], hint: '预览：不写库。确认无误后再生成。' };
+    }
+    return { apply: false, plans: plans.map(p => ({ ...p, lines: briefLines(p) })), hint: '预览：不写库。确认无误后再生成。' };
+  }
+
+  const operator = b.operator || 'web';
+  const created = [];
+  const at = now();
+
+  if (b.merge === true) {
+    const merged = mergePlans(rows, plans);
+    if (!merged.ready) {
+      return { apply: true, merge: true, created: [], blocked: merged.blockers, count: 0, hint: '没有可生成的合并凭证（被阻断，见明细）' };
+    }
+    withWriteTx((db) => {
+      const lines = (merged.lines || []).map((l, i) => ({ ...l, no: i + 1 }));
+      const debit = lines.filter(l => l.side === 'debit').reduce((s, l) => s + Number(l.amountCents || 0), 0);
+      const credit = lines.filter(l => l.side === 'credit').reduce((s, l) => s + Number(l.amountCents || 0), 0);
+      if (debit !== credit) throw err('DRAFT_INVALID', `${merged.boardLabel || merged.book} ${merged.summary}：借贷不平（借 ${debit} / 贷 ${credit}），不落库`);
+      const draftNo = nextDraftNo(db, merged.book, merged.period);
+      const sources = rows.map(r => ({ docKey: r.docKey, rowIndex: r.rowIndex, boardKey: r.boardKey, boardLabel: r.boardLabel, amountCents: Number(r.amountCents || 0) }));
+      const id = insertDraft(db, {
+        draftNo, book: merged.book, fiscalYear: Number(String(merged.period).slice(0, 4)), period: merged.period,
+        voucherDate: merged.voucherDate, sourceType: 'transfer',
+        status: 'draft', templateVersion: null,
+        templateSnapshot: { file: 'config/rules/transfer-voucher.json', template: 'transfer', variant: 'merged', label: merged.templateLabel },
+        summary: merged.summary, attachment: 1,
+        totalDebitCents: debit, totalCreditCents: credit, lines,
+        meta: {
+          transferDoc: { merged: true, docKey: merged.docKey, rowIndex: merged.rowIndex, boardKey: merged.boardKey, boardLabel: merged.boardLabel, sources },
+          ruleVersion: null, generatedAt: at, operator,
+          warnings: (merged.warnings || []).map(w => w.message),
+        },
+      }, draftNo);
+      const ins = db.prepare(`INSERT OR REPLACE INTO v3_transfer_doc_voucher
+        (doc_key,row_index,draft_id,draft_no,board_key,amount_cents,generated_at,operator)
+        VALUES (?,?,?,?,?,?,?,?)`);
+      for (const r of rows) ins.run(r.docKey, r.rowIndex, id, draftNo, r.boardKey, Number(r.amountCents) || 0, at, operator);
+      created.push({ docKey: merged.docKey, rowIndex: merged.rowIndex, draftId: id, draftNo, summary: merged.summary, book: merged.book, period: merged.period, amountText: merged.amountText, lineCount: lines.length, merged: true, sourceCount: rows.length });
+      logOperation(db, {
+        operationType: 'transfer_doc_voucher_generate', objectType: 'voucher_draft',
+        objectId: String(id),
+        before: null, after: { count: 1, merged: true, draftNos: [draftNo], sourceCount: rows.length, sources, at },
+      });
+    });
+    return { apply: true, merge: true, created, blocked: [], count: 1, draftNos: [created[0].draftNo],
+      hint: `已生成 1 张合并凭证草稿（合并 ${rows.length} 行）。下一步在凭证页核对后写入 NCC。` };
   }
 
   const todo = plans.filter(p => p.ready);
   const blocked = plans.filter(p => !p.ready).map(p => ({ docKey: p.docKey, rowIndex: p.rowIndex, summary: p.summary, blockers: p.blockers }));
   if (!todo.length) return { apply: true, created: [], blocked, count: 0, hint: '没有可生成的凭证（全部被阻断，见明细）' };
 
-  const operator = b.operator || 'web';
-  const created = [];
-  const at = now();
   withWriteTx((db) => {
     for (const p of todo) {
       const lines = (p.lines || []).map((l, i) => ({ ...l, no: i + 1 }));

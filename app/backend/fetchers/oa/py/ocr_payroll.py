@@ -6,6 +6,12 @@
 做法：先认表头（应得金额 / 实发金额 / 人数 的 x 坐标），再按 x 把每个数字归到最近的列，
       按 y 聚成行，最后输出「单位名称 / 人数 / 应得 / 实发 / 明细列」。
 
+2027-01-02 单位名称重建：
+  单位列很窄，长项目名在单元格里竖排折成多行（如「内蒙/古科/右项/目部」），OCR 按文本行
+  输出会拆成多条「无金额碎片行」。现在以「有金额的数据行」为锚点：单位列的文本框按 y 归到
+  最近的锚点，按 y 从上到下拼成完整单位名（示例枫林项目部 / 枫林旗升压站项目部…），
+  无金额的碎片行不再单独输出。
+
 用法：
   python tools/ocr_payroll.py <pdf> [--json]
 输出：JSON 行数组（stdout）或可读表格
@@ -16,6 +22,7 @@ import fitz
 from rapidocr_onnxruntime import RapidOCR
 
 NUM = re.compile(r'^-?[\d,]+(\.\d+)?$')
+NOISE_UNIT = re.compile(r'^(金额|序号|单位|人数|人数合计|岗位工资|绩效工资|年功工资|有资假|有资假工资|施工费|远征费|降温费|其它|其他|电脑|补助|电脑补助|通讯费|养老金|失业金|医疗金|住房金|专项扣|除合计|生活费|代扣税|本次|扣款|合计|结算员|岗位工作|工资|各种津贴、补贴|扣款金额|应得金额|实发金额|税基数|本次扣|工资单)$')
 
 
 def to_num(s):
@@ -29,9 +36,11 @@ def to_num(s):
 
 
 def ocr_lines(pdf_path, dpi=200, max_pages=99):
+    """返回 (lines, boxes)：lines 按 y 聚好的行；boxes 原始文本框（含 page / yc，用于重建单位名）"""
     doc = fitz.open(pdf_path)
     engine = RapidOCR()
     all_lines = []   # [{page, y, items:[(x, text)]}]
+    all_boxes = []   # [{page, x0, x1, yc, h, t}]
     for pno in range(min(len(doc), max_pages)):
         pix = doc[pno].get_pixmap(dpi=dpi)
         img = Path(pdf_path).parent / f"__ocr_{Path(pdf_path).stem}_p{pno}.png"
@@ -51,6 +60,8 @@ def ocr_lines(pdf_path, dpi=200, max_pages=99):
         boxes.sort(key=lambda b: b["yc"])
         if not boxes:
             continue
+        for b in boxes:
+            all_boxes.append({"page": pno, "x0": b["x0"], "x1": b["x1"], "yc": b["yc"], "h": b["h"], "t": b["t"]})
         h = sorted(b["h"] for b in boxes)[len(boxes) // 2] or 12
         rows, cur, cy = [], [], None
         for b in boxes:
@@ -66,7 +77,7 @@ def ocr_lines(pdf_path, dpi=200, max_pages=99):
         for r in rows:
             r.sort(key=lambda b: b["x0"])
             all_lines.append({"page": pno, "y": r[0]["yc"], "items": [(round(b["x0"]), b["t"]) for b in r]})
-    return all_lines
+    return all_lines, all_boxes
 
 
 def find_header(lines):
@@ -85,7 +96,7 @@ def main():
         print("用法: python ocr_payroll.py <pdf> [--json]")
         return
     pdf = args[0]
-    lines = ocr_lines(pdf)
+    lines, boxes = ocr_lines(pdf)
     hi, head = find_header(lines)
     if hi is None:
         print(json.dumps({"error": "没认出表头", "lines": [" ".join(t for _, t in ln["items"]) for ln in lines[:6]]}, ensure_ascii=False))
@@ -145,22 +156,90 @@ def main():
             used_c.add(name)
         return out
 
-    rows = []
+    # ---- 1) 数据行锚点：有 gross 或 net 的行，同页 30px 内聚成同一条 ----
+    # 表尾「人数合计 / 岗位工资合计 …」汇总区（含其后的总计数字行）不是项目行，整段跳过
+    footer_y = {}
     for ln in lines[hi + 1:]:
+        ftxt = " ".join(t for _, t in ln["items"])
+        if "人数合计" in ftxt:
+            if ln["page"] not in footer_y or ln["y"] < footer_y[ln["page"]]:
+                footer_y[ln["page"]] = ln["y"]
+    anchors = []   # [{page, y, lines:[{ln, v}]}]
+    for ln in lines[hi + 1:]:
+        if ln["page"] in footer_y and ln["y"] >= footer_y[ln["page"]] - 10:
+            continue
         items = ln["items"]
         txt = " ".join(t for _, t in items)
         if "合计" in txt and len(items) < 6:
             continue
-        # 单位名称：第二列位置的文字（非纯数字）
-        unit = None
-        for x, t in items:
-            if cols["unit"] is not None and abs(x - cols["unit"]) < 260 and to_num(t) is None and len(t) > 1:
-                if not re.search(r'工资单|\.xlsx', t) or '项目部' in t or '工程' in t:
-                    if unit is None:
-                        unit = t
+        v = assign(items)
+        if v.get("gross") is None and v.get("net") is None:
+            continue
+        hit = None
+        for a in anchors:
+            if a["page"] == ln["page"] and abs(a["y"] - ln["y"]) <= 30:
+                hit = a
+                break
+        if hit is None:
+            anchors.append({"page": ln["page"], "y": ln["y"], "lines": [{"ln": ln, "v": v}]})
+        else:
+            hit["lines"].append({"ln": ln, "v": v})
+            hit["y"] = sum(x["ln"]["y"] for x in hit["lines"]) / len(hit["lines"])
+
+    # ---- 2) 单位列文本框按 y 归到最近锚点，从上到下拼出完整单位名 ----
+    unit_x = cols["unit"]
+    header_y = {}
+    for ln in lines[:hi + 1]:
+        header_y[ln["page"]] = max(header_y.get(ln["page"], 0), ln["y"])
+    unit_parts = [[] for _ in anchors]
+    if unit_x is not None:
+        for b in boxes:
+            t = b["t"]
+            if not t or to_num(t) is not None:
+                continue
+            if b["x0"] > unit_x + 140 or b["x0"] < unit_x - 130:
+                continue
+            if b["yc"] <= header_y.get(b["page"], 0) + 10:
+                continue
+            if NOISE_UNIT.match(t.replace(" ", "")):
+                continue
+            if "合计" in t or re.search(r'岗位工资|绩效工资|年功工资|有资假|施工费|远征费|降温费|通讯费|电脑补助|专项扣|代扣税|生活费|应得金额|实发金额|税基数|结算员', t):
+                continue
+            best, bd = None, 1e9
+            for i, a in enumerate(anchors):
+                if a["page"] != b["page"]:
+                    continue
+                d = abs(a["y"] - b["yc"])
+                if d < bd:
+                    best, bd = i, d
+            if best is not None and bd <= 80:
+                unit_parts[best].append((b["yc"], b["x0"], t))
+    unit_names = []
+    for parts in unit_parts:
+        parts.sort(key=lambda p: (p[0], p[1]))
+        unit_names.append("".join(p[2] for p in parts))
+
+    rows = []
+    for ai, a in enumerate(anchors):
+        # 同一锚点可能有多条数字折行：取字段最全的一条，缺的字段用同锚点其它行补
+        def score(entry):
+            v = entry["v"]
+            return (1 if v.get("gross") is not None else 0) + (1 if v.get("net") is not None else 0), sum(1 for k in v if v[k] is not None)
+        best_line = max(a["lines"], key=score)
+        v = dict(best_line["v"])
+        for entry in a["lines"]:
+            for k, val in entry["v"].items():
+                if v.get(k) is None and val is not None:
+                    v[k] = val
+        unit = unit_names[ai]
+        if not unit:
+            # 兜底：沿用旧逻辑，从数据行里取第一个单位列文本
+            for x, t in best_line["ln"]["items"]:
+                if unit_x is not None and abs(x - unit_x) < 260 and to_num(t) is None and len(t) > 1:
+                    unit = t
+                    break
         if not unit:
             continue
-        v = assign(items)
         # 自洽校验：应得 − 各扣款 = 实发（差 0.01 元内算平），不平则标记，供人工复核
         deducts = [v.get(k) for k in ("pension", "unemp", "medical", "fund", "life", "tax")]
         deducts = [x for x in deducts if x is not None]
@@ -181,7 +260,7 @@ def main():
             "fund": v.get("fund"),
             "life": v.get("life"),
             "check": check,
-            "raw": txt[:200],
+            "raw": " ".join(t for _, t in best_line["ln"]["items"])[:200],
         })
     out = {"pdf": str(pdf), "headerCols": cols, "rows": rows}
     if as_json:

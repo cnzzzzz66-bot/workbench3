@@ -5,7 +5,8 @@ import { reactive, defineAsyncComponent } from './vue.js';
 import * as T from './lib/tabs.js';
 
 /**
- * 信息架构：按流程分组（今日 / 单据处理 / 资金 / 项目资金 / 期末 / 系统）；呈现形态由主题决定。
+ * 信息架构：按流程分组（今日 / 单据处理 / 资金 / 期末 / 系统）；呈现形态由主题决定。
+ * 2026-12-31 晚：资金计划迁入 OA 流程第 8 个页签、项目维护并入财务看板页签，左侧「项目资金」分组撤掉。
  *
  * 2026-12-14 用户裁决：资金板块里两类页面的数据粒度不同，拆成两组 ——
  *   资金（跨项目池）  ：待发转账（一张单含多项目明细）、报销汇总（一轮扫全部项目）
@@ -17,7 +18,6 @@ export const GROUPS = [
   { key: 'today', label: '今日' },
   { key: 'docs', label: '单据处理' },
   { key: 'funds', label: '资金' },
-  { key: 'projfunds', label: '项目资金' },
   { key: 'period', label: '期末' },
   { key: 'system', label: '系统' },
 ];
@@ -31,10 +31,6 @@ const P = {
   invoices: () => import('./pages/Invoices.js'),
   vouchers: () => import('./pages/Vouchers.js'),
   closure: () => import('./pages/Closure.js'),
-  transfer: () => import('./pages/Transfer.js'),
-  entrustpay: () => import('./pages/EntrustPay.js'),
-  reserve: () => import('./pages/Reserve.js'),
-  project: () => import('./pages/Project.js'),
   reimb: () => import('./pages/Reimb.js'),
   compare: () => import('./pages/Compare.js'),
   closing: () => import('./pages/Closing.js'),
@@ -51,13 +47,7 @@ export const ROUTES = [
   { key: 'invoices', label: '发票中心', group: 'docs' },
   { key: 'vouchers', label: 'NCC 凭证', group: 'docs' },
   { key: 'closure', label: '闭环', group: 'docs' },
-  { key: 'transfer', label: '待发转账', group: 'funds' },
   { key: 'reimb', label: '报销汇总', group: 'funds' },
-  // 2026-12-14：按项目维度的两个页面移到「项目资金」，委托付款改名资金计划
-  { key: 'entrustpay', label: '资金计划', group: 'projfunds' },
-  { key: 'reserve', label: '备用金补足', group: 'projfunds' },
-  // 2026-12-20 阶段 3：项目维护（合同档案）放左侧「项目资金」组
-  { key: 'project', label: '项目维护', group: 'projfunds' },
   { key: 'compare', label: '易税比对', group: 'period' },
   { key: 'closing', label: '月度结转', group: 'period' },
   { key: 'sync', label: '同步与操作台', group: 'system' },

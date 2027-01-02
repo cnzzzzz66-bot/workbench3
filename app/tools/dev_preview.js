@@ -9,11 +9,39 @@ const DEFAULT_PORT = 8899;
 const FRONTEND = path.resolve(__dirname, '..', 'frontend');
 const READ_ONLY = '演示环境仅提供总览和部分空列表，已禁用同步与写入。';
 const empty = { items: [], total: 0, facets: {}, page: 1, pages: 1 };
+// 与 /api/meta/labels 同形的演示字典：只覆盖演示列表里会渲染到的状态与凭证环节名，
+// 否则前端拿不到字典会把状态码原样显示给用户（如凭证页 KPI 的 invoice / yishui / closed）。
+const demoStatus = {
+  new: ['新抓取', 'muted', null, true],
+  waiting_invoice: ['待补票', 'warn', null, true],
+  waiting_collection: ['待采集易税', 'warn', null, true],
+  waiting_deduction: ['缺抵扣额', 'warn', null, true],
+  waiting_voucher: ['待生成凭证', 'warn', null, true],
+  waiting_ncc_entry: ['待录入 NCC', 'warn', null, true],
+  waiting_writeback: ['待回写易税', 'warn', null, true],
+  closed: ['已闭环', 'ok', 'done', false],
+  exception: ['异常', 'danger', 'exception', true],
+  not_applicable: ['无需处理', 'muted', 'done', false],
+  no_action: ['无需处理', 'muted', 'done', false],
+};
+const demoLabels = {
+  ui: { readOnly: true, readOnlyHint: READ_ONLY },
+  status: Object.fromEntries(Object.entries(demoStatus).map(([code, [label, severity, group, todo]]) => [code, { label, severity, group, todo, exempt: group === 'done' && code !== 'closed' }])),
+  chain: {
+    closed: { label: '已闭环' },
+    oa: { label: '待关联单据' },
+    mislink: { label: '关联有误' },
+    invoice: { label: '待上传发票' },
+    yishui: { label: '待提交易税' },
+    writeback: { label: '待回写易税' },
+  },
+  defaults: { empty: '--' },
+};
 
 // 页面会根据 /api/meta/endpoints 限制可用功能。仅列出在本进程内提供的静态响应。
 const api = new Map([
   ['/api/health', { ok: true, preview: true, externalWrite: { enabled: false } }],
-  ['/api/meta/labels', { ui: { readOnly: true, readOnlyHint: READ_ONLY }, status: {} }],
+  ['/api/meta/labels', demoLabels],
   ['/api/meta/projects', { items: [{ key: 'demo', label: '演示项目' }], defaultKey: 'demo' }],
   ['/api/meta/fix-hints', { hints: {} }],
   ['/api/v3/periods', { items: [], range: null }],

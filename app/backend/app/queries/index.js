@@ -484,8 +484,38 @@ function transferDocs(q) {
   };
   // 2026-12-06 P10 §2.3 第二层：人工处置（v3_transfer_doc_decision）读一次，传给聚合层按
   // (docKey,rowIndex) 覆盖自动判定结果。走独立只读连接，不占用 rt().db 那条只读运行时连接。
-  const decisions = withTransferReserveDb(db => require('../../localwrite/transferDecision').latestDecisions(db));
-  return require('./transferDocs').build({ cfg: rt().cfg.rules.transferBoards, since: (q && q.since) || null, dirs, decisions });
+  // 2027-01-02：工资社保参与「未记账/未闭环/全部」范围筛选——同一次只读连接里取
+  //   ① 已成功暂存 OA 草稿的行（batch_item status='ok' 且未被核对判 missing；含合并发起的 mergedFrom 来源行）
+  //   ② 已生成凭证的行（v3_transfer_doc_voucher 关联 voucher_draft 的 status/ncc_pk_voucher → posted）
+  const view = ['unposted', 'open', 'all'].includes(q && q.view) ? q.view : 'all';
+  const ctx = withTransferReserveDb(db => {
+    const decisions = require('../../localwrite/transferDecision').latestDecisions(db);
+    const oaDrafts = new Map();
+    const items = db.prepare("SELECT doc_key, row_index, draft_no, detail_json, result_json FROM v3_transfer_doc_batch_item WHERE status='ok' AND IFNULL(verify_status,'')<>'missing'").all();
+    for (const it of items) {
+      let at = '';
+      try { const rj = it.result_json ? JSON.parse(it.result_json) : null; at = (rj && rj.at) || ''; } catch (e) { at = ''; }
+      const rec = { draftNo: it.draft_no || '', at };
+      oaDrafts.set(`${it.doc_key}#${it.row_index}`, rec);
+      try {
+        const dj = it.detail_json ? JSON.parse(it.detail_json) : null;
+        if (dj && Array.isArray(dj.mergedFrom)) for (const m of dj.mergedFrom) oaDrafts.set(`${m.docKey}#${m.rowIndex}`, rec);
+      } catch (e) { /* 旧记录没有 mergedFrom */ }
+    }
+    const vouchers = new Map();
+    const vrows = db.prepare(`SELECT v.doc_key, v.row_index, v.draft_id, v.draft_no, v.board_key, v.amount_cents,
+        d.status AS draft_status, d.ncc_pk_voucher, d.ncc_num, d.period AS draft_period
+      FROM v3_transfer_doc_voucher v LEFT JOIN voucher_draft d ON d.id = v.draft_id`).all();
+    for (const v of vrows) {
+      const posted = !!(v.draft_status === 'entered' && v.ncc_pk_voucher);
+      vouchers.set(`${v.doc_key}#${v.row_index}`, {
+        draftId: v.draft_id, draftNo: v.draft_no, boardKey: v.board_key, amountCents: v.amount_cents,
+        draftStatus: v.draft_status || null, nccPk: v.ncc_pk_voucher || null, period: v.draft_period || null, posted,
+      });
+    }
+    return { decisions, oaDrafts, vouchers };
+  });
+  return require('./transferDocs').build({ cfg: rt().cfg.rules.transferBoards, since: (q && q.since) || null, dirs, decisions: ctx.decisions, oaDrafts: ctx.oaDrafts, vouchers: ctx.vouchers, view });
 }
 
 function transferBatch(id) { return TR.batchDetail(Number(id)) || notFoundBatch; }
