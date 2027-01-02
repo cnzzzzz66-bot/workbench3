@@ -2029,7 +2029,7 @@ async function daily({ body, _deps } = {}) {
       reach[s] = await probeCdp(frag);
     } else if (s === 'ncc') {
       const t = await probeTcp('ncc.example.internal', 8088);
-      reach[s] = { ok: t.ok, detail: t.ok ? `内网可达（${t.ms}ms）` : '内网 ncc.example.internal:8088 不可达（未连 HNDEDL_5G 或 VPN）' };
+      reach[s] = { ok: t.ok, detail: t.ok ? `内网可达（${t.ms}ms）` : '内网 ncc.example.internal:8088 不可达（未连 办公WiFi 或 VPN）' };
     }
   }
 

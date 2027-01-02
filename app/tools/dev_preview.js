@@ -7,7 +7,7 @@ const path = require('node:path');
 const HOST = '127.0.0.1';
 const DEFAULT_PORT = 8899;
 const FRONTEND = path.resolve(__dirname, '..', 'frontend');
-const READ_ONLY = '演示环境仅提供总览和部分空列表，已禁用同步与写入。';
+const READ_ONLY = '演示环境仅提供只读合成数据，已禁用同步与写入。';
 const empty = { items: [], total: 0, facets: {}, page: 1, pages: 1 };
 // 与 /api/meta/labels 同形的演示字典：只覆盖演示列表里会渲染到的状态与凭证环节名，
 // 否则前端拿不到字典会把状态码原样显示给用户（如凭证页 KPI 的 invoice / yishui / closed）。
@@ -61,6 +61,9 @@ const api = new Map([
   ['/api/v3/list/invoices', empty],
   ['/api/vouchers', empty],
 ]);
+// 合成演示数据集（全部为脱敏/合成值，与真实业务数据无关）：覆盖 13 个页面首次加载的列表与看板接口。
+const DEMO = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo_fixtures.json'), 'utf8'));
+for (const [url, data] of Object.entries(DEMO)) api.set(url, { ok: true, data });
 api.set('/api/meta/endpoints', { items: ['/api/meta/endpoints', ...api.keys()].map(url => 'GET ' + url) });
 
 const types = {
@@ -81,7 +84,7 @@ function demoHtml(html) {
     .dev-banner { background: var(--wb-warn-bg); color: var(--wb-warn); font-weight: 600;
       text-align: center; line-height: 20px; padding: 7px 8px; border-bottom: 1px solid var(--wb-warn-line); }
     #app .wb-shell { height: calc(100vh - 35px); }
-  </style></head>`).replace('<body>', '<body><div class="dev-banner" role="note">本地只读演示 · 数据为模拟空列表 · 未连接业务系统</div>');
+  </style></head>`).replace('<body>', '<body><div class="dev-banner" role="note">本地只读演示 · 数据为合成演示数据 · 未连接业务系统</div>');
 }
 
 function handle(req, res) {

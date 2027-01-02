@@ -42,7 +42,7 @@ function envText(env) {
   const list = env || [];
   const parts = [];
   if (list.includes('chrome')) parts.push('本机 Chrome 未开或未登录 OA / 易税');
-  if (list.includes('intranet')) parts.push('未连内网（HNDEDL_5G 或 VPN）');
+  if (list.includes('intranet')) parts.push('未连内网（办公WiFi 或 VPN）');
   return parts.join('；') || '运行环境未就绪';
 }
 

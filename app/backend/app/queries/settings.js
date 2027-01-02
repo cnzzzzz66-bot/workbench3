@@ -120,7 +120,7 @@ function health({ probe = false } = {}) {
       probeTcp('www.oa.example.com', 80, 1500),
     ]).then(([ncc, ys, oa]) => {
       out.network = {
-        ncc: { host: 'ncc.example.internal:8088', reachable: ncc.ok, ms: ncc.ms, note: '仅内网 HNDEDL_5G' },
+        ncc: { host: 'ncc.example.internal:8088', reachable: ncc.ok, ms: ncc.ms, note: '仅内网 办公WiFi' },
         yishui: { host: 'yishui.example.com:18080', reachable: ys.ok, ms: ys.ms },
         oa: { host: 'www.oa.example.com', reachable: oa.ok, ms: oa.ms },
       };
