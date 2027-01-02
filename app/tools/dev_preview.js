@@ -64,6 +64,21 @@ const api = new Map([
 // 合成演示数据集（全部为脱敏/合成值，与真实业务数据无关）：覆盖 13 个页面首次加载的列表与看板接口。
 const DEMO = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo_fixtures.json'), 'utf8'));
 for (const [url, data] of Object.entries(DEMO)) api.set(url, { ok: true, data });
+// 详情类接口按单个样本 ID 录制（如 /api/oa/docs/891）；把路径里的数字 ID 统一映射到该样本，
+// 这样列表任意一行都能打开只读详情抽屉（返回体中的 id 类字段同步改为请求的 ID）。
+const DETAIL = [];
+for (const [url, data] of Object.entries(DEMO)) {
+  const hit = url.match(/\/(\d+)(?=\/|$)/);
+  if (!hit) continue;
+  const seg = '/' + hit[1];
+  const esc = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const at = esc.indexOf(seg);
+  DETAIL.push({
+    re: new RegExp('^' + esc.slice(0, at) + '/(\\d+)' + esc.slice(at + seg.length) + '$'),
+    body: JSON.stringify({ ok: true, data }),
+    sampleId: hit[1],
+  });
+}
 api.set('/api/meta/endpoints', { items: ['/api/meta/endpoints', ...api.keys()].map(url => 'GET ' + url) });
 
 const types = {
@@ -113,6 +128,14 @@ function handle(req, res) {
   const raw = req.url.split('?', 1)[0];
   const url = raw === '/' ? '/index.html' : raw;
   if (api.has(url)) return json(200, api.get(url));
+  for (const d of DETAIL) {
+    const m = url.match(d.re);
+    if (!m) continue;
+    const id = m[1];
+    const body = id === d.sampleId ? d.body
+      : d.body.replace(new RegExp('"(id|oaId|oa_id|docId|voucherId|invoiceId)":' + d.sampleId + '(?=[,}])', 'g'), '"$1":' + id);
+    return send(200, 'application/json; charset=utf-8', body);
+  }
   if (!assetAllowed(url)) return deny(404, '本地演示未提供此资源');
   const file = path.join(FRONTEND, url.slice(1));
   let data;

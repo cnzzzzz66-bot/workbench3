@@ -1448,17 +1448,17 @@
   ]
  },
  "/api/v3/daily-brief": {
-  "generatedAt": "2027-01-02T13:48:14.411Z",
+  "generatedAt": "2027-01-02T13:56:22.163Z",
   "freshness": {
    "latestAt": "2027-01-02 16:00:15",
-   "hoursAgo": 5.8,
+   "hoursAgo": 5.9,
    "stale": false,
    "staleThresholdHours": 24,
    "bySource": [
     {
      "source": "oa",
      "at": "2027-01-02 16:00:15",
-     "hoursAgo": 5.8,
+     "hoursAgo": 5.9,
      "health": "ok",
      "healthText": "",
      "reasons": []
@@ -1466,7 +1466,7 @@
     {
      "source": "ncc",
      "at": "2027-01-02 11:35:31",
-     "hoursAgo": 10.2,
+     "hoursAgo": 10.3,
      "health": "ok",
      "healthText": "",
      "reasons": []
@@ -1474,7 +1474,7 @@
     {
      "source": "yishui",
      "at": "2027-01-02 10:28:44",
-     "hoursAgo": 11.3,
+     "hoursAgo": 11.5,
      "health": "ok",
      "healthText": "",
      "reasons": []
@@ -2634,7 +2634,7 @@
     "source": "reason"
    }
   ],
-  "builtAt": "2027-01-02T13:48:14.487Z"
+  "builtAt": "2027-01-02T13:56:22.250Z"
  },
  "/api/finance/board": {
   "book": "proj_a",
@@ -4105,7 +4105,7 @@
    "notThisYear": 906,
    "outOfPool": 121
   },
-  "generatedAt": "2027-01-02 21:48:14",
+  "generatedAt": "2027-01-02 21:56:22",
   "fetchedAt": "2026-11-25 06:28:38"
  },
  "/api/invoices": {
@@ -7283,7 +7283,7 @@
   ]
  },
  "/api/transfer/docs": {
-  "generatedAt": "2027-01-02 21:48:15",
+  "generatedAt": "2027-01-02 21:56:22",
   "since": "2026-09-01",
   "counts": {
    "docs": 29,
@@ -14383,7 +14383,7 @@
  "/api/reimb/todo": {
   "version": "oa-todo-reimb-v1",
   "fetchedAt": "2026-11-13T08:35:51.012Z",
-  "ageMinutes": 72312,
+  "ageMinutes": 72321,
   "stale": true,
   "neverFetched": false,
   "keyword": "报销",
@@ -15642,14 +15642,14 @@
     },
     "nccSession": {
      "exists": true,
-     "ageMin": 318,
+     "ageMin": 326,
      "stale": false
     }
    }
   ]
  },
  "/api/v3/sources/health": {
-  "checkedAt": "2027-01-02T13:48:15.395Z",
+  "checkedAt": "2027-01-02T13:56:23.198Z",
   "allOk": true,
   "items": [
    {
@@ -15701,7 +15701,7 @@
     },
     "nccSession": {
      "exists": true,
-     "ageMin": 318,
+     "ageMin": 326,
      "stale": false
     }
    }
@@ -15961,7 +15961,7 @@
   "ok": true,
   "checked": 809,
   "db": "live.db",
-  "generatedAt": "2027-01-02 21:48:15",
+  "generatedAt": "2027-01-02 21:56:23",
   "driftCount": 0,
   "counts": {
    "status": 0,
@@ -17411,10 +17411,10 @@
    "subcontract",
    "transfer"
   ],
-  "uptimeSec": 18555,
-  "memoryMB": 104,
+  "uptimeSec": 19043,
+  "memoryMB": 127,
   "nodeVersion": "v22.22.2",
-  "builtAt": "2027-01-02T13:48:15.576Z",
+  "builtAt": "2027-01-02T13:56:23.404Z",
   "readOnly": true,
   "network": null,
   "networkNote": "不探测外部网络（仅返回本地状态）",
@@ -17613,7 +17613,7 @@
   "session": {
    "exists": true,
    "ts": 1798878601956,
-   "ageMin": 318,
+   "ageMin": 326,
    "stale": false,
    "tab": "http://ncc.example.internal:8088/nccloud/resources/workbench/public/common/main/index.html#/",
    "path": "<本地路径>",
@@ -17777,7 +17777,7 @@
   },
   "truncated": false,
   "total": 9,
-  "scannedAt": "2027-01-02 13:48:15",
+  "scannedAt": "2027-01-02 13:56:23",
   "readOnly": true
  },
  "/api/settings/rulelog": {
@@ -18929,7 +18929,7 @@
   "otherProjectDocs": 1
  },
  "/api/v3/ncc-seq/summary": {
-  "checkedAt": "2027-01-02T13:48:15.795Z",
+  "checkedAt": "2027-01-02T13:56:23.600Z",
   "items": [
    {
     "book": "proj_a",
@@ -19660,6 +19660,2705 @@
    }
   ]
  },
+ "/api/v3/oa-operator_a/issued": {
+  "book": "proj_a",
+  "items": [
+   {
+    "key": "doc:891",
+    "docNo": "示例单号0121",
+    "displayNo": "示例单号0122",
+    "date": "2026-12-31",
+    "amountCents": 1382008,
+    "amountText": "示例金额",
+    "sourceDocNos": [],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0167"
+   },
+   {
+    "key": "rec:2",
+    "docNo": "",
+    "displayNo": "OA 草稿（未编号）",
+    "date": "2026-12-31",
+    "amountCents": 1382008,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0123",
+     "示例单号0124"
+    ],
+    "statusText": "草稿未提交",
+    "from": "record",
+    "fdId": "OAID0168"
+   },
+   {
+    "key": "doc:844",
+    "docNo": "示例单号0125",
+    "displayNo": "示例单号0126",
+    "date": "2026-11-10",
+    "amountCents": 2488563,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0127",
+     "示例单号0128"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0169"
+   },
+   {
+    "key": "doc:74",
+    "docNo": "示例单号0129",
+    "displayNo": "示例单号0130",
+    "date": "2026-10-08",
+    "amountCents": 2092103,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0131",
+     "示例单号0132"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0170"
+   },
+   {
+    "key": "doc:212",
+    "docNo": "示例单号0133",
+    "displayNo": "示例单号0134",
+    "date": "2026-08-21",
+    "amountCents": 1472090,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0135",
+     "示例单号0136"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0171"
+   },
+   {
+    "key": "doc:342",
+    "docNo": "示例单号0137",
+    "displayNo": "示例单号0138",
+    "date": "2026-07-16",
+    "amountCents": 5207672,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0139",
+     "示例单号0140",
+     "示例单号0141",
+     "示例单号0142"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0172"
+   }
+  ]
+ },
+ "/api/v3/oa-reserve/issued": {
+  "book": "proj_a",
+  "items": [
+   {
+    "key": "hist:示例单号0143",
+    "docNo": "示例单号0144",
+    "displayNo": "示例单号0145",
+    "date": "2026-11-10",
+    "amountCents": 2982542,
+    "amountText": "示例金额",
+    "rowCount": 43,
+    "sourceDocNos": [],
+    "sourceText": "历史已补 43 张单据",
+    "statusText": "结束",
+    "from": "history",
+    "fdId": "OAID0173"
+   },
+   {
+    "key": "hist:示例单号0146",
+    "docNo": "示例单号0147",
+    "displayNo": "示例单号0148",
+    "date": "2026-10-14",
+    "amountCents": 3023904,
+    "amountText": "示例金额",
+    "rowCount": 48,
+    "sourceDocNos": [],
+    "sourceText": "历史已补 48 张单据",
+    "statusText": "结束",
+    "from": "history",
+    "fdId": "OAID0174"
+   },
+   {
+    "key": "hist:示例单号0149",
+    "docNo": "示例单号0150",
+    "displayNo": "示例单号0151",
+    "date": "2026-09-14",
+    "amountCents": 3032630,
+    "amountText": "示例金额",
+    "rowCount": 39,
+    "sourceDocNos": [],
+    "sourceText": "历史已补 39 张单据",
+    "statusText": "结束",
+    "from": "history",
+    "fdId": "OAID0175"
+   },
+   {
+    "key": "hist:示例单号0152",
+    "docNo": "示例单号0153",
+    "displayNo": "示例单号0154",
+    "date": "2026-07-27",
+    "amountCents": 2821042,
+    "amountText": "示例金额",
+    "rowCount": 35,
+    "sourceDocNos": [],
+    "sourceText": "历史已补 35 张单据",
+    "statusText": "结束",
+    "from": "history",
+    "fdId": "OAID0176"
+   }
+  ]
+ },
+ "/api/closing/board": {
+  "periods": [
+   "2026-12",
+   "2026-11",
+   "2026-10",
+   "2026-09",
+   "2026-08",
+   "2026-07",
+   "2026-06",
+   "2026-05"
+  ],
+  "book": "proj_a",
+  "label": "松岭",
+  "period": "2026-12",
+  "prevPeriod": "2026-11",
+  "balanceRows": 123,
+  "items": [
+   {
+    "key": "pl_6001",
+    "severity": "error",
+    "title": "主营业务收入 期末未归零",
+    "detail": "6001 主营业务收入 子树净额 -4397978.97 元",
+    "hint": "5*/6* 损益类月末应结转干净；收入类结转 4103，成本费用类随收入结转",
+    "amountCents": -28289062,
+    "code": "6001",
+    "state": {
+     "done": false
+    }
+   },
+   {
+    "key": "pl_6602",
+    "severity": "error",
+    "title": "管理费用 期末未归零",
+    "detail": "6602 管理费用 子树净额 37015.96 元",
+    "hint": "5*/6* 损益类月末应结转干净；收入类结转 4103，成本费用类随收入结转",
+    "amountCents": 2270318,
+    "code": "6602",
+    "state": {
+     "done": false
+    }
+   },
+   {
+    "key": "pl_5501_pair_550102",
+    "severity": "error",
+    "title": "合同履约成本未结平：专业分包",
+    "detail": "550102 合同履约成本\\专业分包 结算额−结转额 = 147169.81 元（借方余额）",
+    "hint": "逐对（父级＝末级去掉末两位）净额必须为 0；查结转凭证是否串户、少结或多结",
+    "amountCents": 8989703,
+    "code": "550102",
+    "state": {
+     "done": false
+    }
+   },
+   {
+    "key": "pl_5501_pair_550103",
+    "severity": "error",
+    "title": "合同履约成本未结平：劳务结算",
+    "detail": "550103 合同履约成本\\劳务结算 结算额−结转额 = 698318.94 元（借方余额）",
+    "hint": "逐对（父级＝末级去掉末两位）净额必须为 0；查结转凭证是否串户、少结或多结",
+    "amountCents": 42609800,
+    "code": "550103",
+    "state": {
+     "done": false
+    }
+   },
+   {
+    "key": "pl_5501_pair_55010401",
+    "severity": "error",
+    "title": "合同履约成本未结平：机械租赁",
+    "detail": "55010401 合同履约成本\\租赁结算\\机械租赁 结算额−结转额 = 232909.54 元（借方余额）",
+    "hint": "逐对（父级＝末级去掉末两位）净额必须为 0；查结转凭证是否串户、少结或多结",
+    "amountCents": 14219826,
+    "code": "55010401",
+    "state": {
+     "done": false
+    }
+   },
+   {
+    "key": "pl_5501_pair_55010603",
+    "severity": "error",
+    "title": "合同履约成本未结平：水电费",
+    "detail": "55010603 合同履约成本\\其他直接费\\水电费 结算额−结转额 = 9428.17 元（借方余额）",
+    "hint": "逐对（父级＝末级去掉末两位）净额必须为 0；查结转凭证是否串户、少结或多结",
+    "amountCents": 587463,
+    "code": "55010603",
+    "state": {
+     "done": false
+    }
+   },
+   {
+    "key": "pl_5501_pair_55010604",
+    "severity": "error",
+    "title": "合同履约成本未结平：工具用具费",
+    "detail": "55010604 合同履约成本\\其他直接费\\工具用具费 结算额−结转额 = 2618.59 元（借方余额）",
+    "hint": "逐对（父级＝末级去掉末两位）净额必须为 0；查结转凭证是否串户、少结或多结",
+    "amountCents": 172078,
+    "code": "55010604",
+    "state": {
+     "done": false
+    }
+   },
+   {
+    "key": "pl_5501_pair_55010605",
+    "severity": "error",
+    "title": "合同履约成本未结平：安全文明费",
+    "detail": "55010605 合同履约成本\\其他直接费\\安全文明费 结算额−结转额 = 49792.10 元（借方余额）",
+    "hint": "逐对（父级＝末级去掉末两位）净额必须为 0；查结转凭证是否串户、少结或多结",
+    "amountCents": 3049663,
+    "code": "55010605",
+    "state": {
+     "done": false
+    }
+   }
+  ],
+  "summary": {
+   "error": 18,
+   "warn": 3,
+   "info": 3
+  },
+  "openSummary": {
+   "error": 18,
+   "warn": 3,
+   "info": 3
+  },
+  "pass": false
+ },
+ "/api/v3/closing-checklist": {
+  "period": null,
+  "steps": [
+   {
+    "key": "invoice_match",
+    "label": "发票匹配"
+   },
+   {
+    "key": "deduction",
+    "label": "抵扣额齐全"
+   },
+   {
+    "key": "balance",
+    "label": "借贷平衡（容差 0）"
+   },
+   {
+    "key": "writeback",
+    "label": "易税回写"
+   },
+   {
+    "key": "closure",
+    "label": "闭环无异常"
+   },
+   {
+    "key": "pl_close",
+    "label": "损益结转归零"
+   },
+   {
+    "key": "cost_pair",
+    "label": "5501 成对归零"
+   },
+   {
+    "key": "inv1403",
+    "label": "原材料出库 1403"
+   }
+  ],
+  "books": [
+   {
+    "key": "proj_a",
+    "label": "松岭",
+    "inScope": true,
+    "docCount": 630,
+    "doneSteps": 5,
+    "steps": [
+     {
+      "key": "invoice_match",
+      "label": "发票匹配",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_a",
+        "reason": "seller_tax_pending,t0_manual,relation_conflict",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "deduction",
+      "label": "抵扣额齐全",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_a",
+        "reason": "d5_missing",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "balance",
+      "label": "借贷平衡（容差 0）",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_a",
+        "reason": "voucher_unbalanced",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "writeback",
+      "label": "易税回写",
+      "stuck": 25,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "warn",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_a",
+        "status": "waiting_writeback"
+       }
+      }
+     },
+     {
+      "key": "closure",
+      "label": "闭环无异常",
+      "stuck": 2,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_a",
+        "reason": "amount_mismatch,invoice_short,invoice_not_in_yishui,oa_doc_not_found,ocr_failed",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "pl_close",
+      "label": "损益结转归零",
+      "stuck": 4,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_a"
+       }
+      }
+     },
+     {
+      "key": "cost_pair",
+      "label": "5501 成对归零",
+      "stuck": 32,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_a"
+       }
+      }
+     },
+     {
+      "key": "inv1403",
+      "label": "原材料出库 1403",
+      "stuck": 2,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_a"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "key": "proj_b",
+    "label": "竹溪",
+    "inScope": true,
+    "docCount": 29,
+    "doneSteps": 10,
+    "steps": [
+     {
+      "key": "invoice_match",
+      "label": "发票匹配",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_b",
+        "reason": "seller_tax_pending,t0_manual,relation_conflict",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "deduction",
+      "label": "抵扣额齐全",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_b",
+        "reason": "d5_missing",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "balance",
+      "label": "借贷平衡（容差 0）",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_b",
+        "reason": "voucher_unbalanced",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "writeback",
+      "label": "易税回写",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_b",
+        "status": "waiting_writeback"
+       }
+      }
+     },
+     {
+      "key": "closure",
+      "label": "闭环无异常",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_b",
+        "reason": "amount_mismatch,invoice_short,invoice_not_in_yishui,oa_doc_not_found,ocr_failed",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "pl_close",
+      "label": "损益结转归零",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_b"
+       }
+      }
+     },
+     {
+      "key": "cost_pair",
+      "label": "5501 成对归零",
+      "stuck": 7,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_b"
+       }
+      }
+     },
+     {
+      "key": "inv1403",
+      "label": "原材料出库 1403",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_b"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "key": "proj_c",
+    "label": "梅园",
+    "inScope": true,
+    "docCount": 141,
+    "doneSteps": 5,
+    "steps": [
+     {
+      "key": "invoice_match",
+      "label": "发票匹配",
+      "stuck": 5,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_c",
+        "reason": "seller_tax_pending,t0_manual,relation_conflict",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "deduction",
+      "label": "抵扣额齐全",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_c",
+        "reason": "d5_missing",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "balance",
+      "label": "借贷平衡（容差 0）",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_c",
+        "reason": "voucher_unbalanced",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "writeback",
+      "label": "易税回写",
+      "stuck": 13,
+      "notes": 4,
+      "na": false,
+      "done": false,
+      "tone": "warn",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_c",
+        "status": "waiting_writeback"
+       }
+      }
+     },
+     {
+      "key": "closure",
+      "label": "闭环无异常",
+      "stuck": 6,
+      "notes": 5,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_c",
+        "reason": "amount_mismatch,invoice_short,invoice_not_in_yishui,oa_doc_not_found,ocr_failed",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "pl_close",
+      "label": "损益结转归零",
+      "stuck": 1,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_c"
+       }
+      }
+     },
+     {
+      "key": "cost_pair",
+      "label": "5501 成对归零",
+      "stuck": 7,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_c"
+       }
+      }
+     },
+     {
+      "key": "inv1403",
+      "label": "原材料出库 1403",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_c"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "key": "proj_d",
+    "label": "枫林43MW",
+    "inScope": true,
+    "docCount": 9,
+    "doneSteps": 10,
+    "steps": [
+     {
+      "key": "invoice_match",
+      "label": "发票匹配",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_d",
+        "reason": "seller_tax_pending,t0_manual,relation_conflict",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "deduction",
+      "label": "抵扣额齐全",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_d",
+        "reason": "d5_missing",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "balance",
+      "label": "借贷平衡（容差 0）",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_d",
+        "reason": "voucher_unbalanced",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "writeback",
+      "label": "易税回写",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_d",
+        "status": "waiting_writeback"
+       }
+      }
+     },
+     {
+      "key": "closure",
+      "label": "闭环无异常",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "oa",
+       "query": {
+        "book": "proj_d",
+        "reason": "amount_mismatch,invoice_short,invoice_not_in_yishui,oa_doc_not_found,ocr_failed",
+        "open": "1"
+       }
+      }
+     },
+     {
+      "key": "pl_close",
+      "label": "损益结转归零",
+      "stuck": 0,
+      "notes": 0,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_d"
+       }
+      }
+     },
+     {
+      "key": "cost_pair",
+      "label": "5501 成对归零",
+      "stuck": 7,
+      "notes": 0,
+      "na": false,
+      "done": false,
+      "tone": "danger",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_d"
+       }
+      }
+     },
+     {
+      "key": "inv1403",
+      "label": "原材料出库 1403",
+      "stuck": 0,
+      "notes": 1,
+      "na": false,
+      "done": true,
+      "tone": "ok",
+      "link": {
+       "page": "closing",
+       "query": {
+        "tab": "board",
+        "book": "proj_d"
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "builtAt": "2027-01-02T13:44:06.668Z"
+ },
+ "/api/workbench/summary": {
+  "project": null,
+  "total": 809,
+  "counts": {
+   "waitingInvoice": 16,
+   "waitingCollection": 0,
+   "waitingDeduction": 0,
+   "waitingVoucher": 62,
+   "waitingNccEntry": 9,
+   "waitingNccPosting": 0,
+   "waitingWriteback": 42,
+   "closed": 571,
+   "notApplicable": 98,
+   "noAction": 10,
+   "fresh": 0,
+   "byVerdict": {
+    "wait": 129,
+    "blocked": 1,
+    "done": 679,
+    "unknown": 0
+   },
+   "pending": 130
+  },
+  "byStatus": {
+   "closed": 571,
+   "no_action": 10,
+   "not_applicable": 98,
+   "waiting_voucher": 62,
+   "waiting_invoice": 16,
+   "waiting_writeback": 42,
+   "waiting_ncc_entry": 9,
+   "exception": 1
+  },
+  "byProcessType": [
+   {
+    "key": "report",
+    "name": "报销流程",
+    "needsInvoice": true,
+    "total": 305,
+    "pending": 41
+   },
+   {
+    "key": "payment",
+    "name": "付款",
+    "needsInvoice": false,
+    "total": 51,
+    "pending": 15
+   },
+   {
+    "key": "invoice",
+    "name": "开票",
+    "needsInvoice": false,
+    "total": 18,
+    "pending": 8
+   },
+   {
+    "key": "transfer",
+    "name": "内部资金转账",
+    "needsInvoice": false,
+    "total": 91,
+    "pending": 25
+   },
+   {
+    "key": "loan",
+    "name": "借款",
+    "needsInvoice": false,
+    "total": 109,
+    "pending": 3
+   },
+   {
+    "key": "receipt",
+    "name": "收工程款",
+    "needsInvoice": false,
+    "total": 5,
+    "pending": 1
+   },
+   {
+    "key": "settle",
+    "name": "材料采购",
+    "needsInvoice": true,
+    "total": 108,
+    "pending": 15
+   },
+   {
+    "key": "subcontract",
+    "name": "分包结算",
+    "needsInvoice": true,
+    "total": 37,
+    "pending": 22
+   }
+  ],
+  "statusLabels": {
+   "new": "新抓取",
+   "waiting_invoice": "待补票",
+   "waiting_collection": "待采集易税",
+   "waiting_deduction": "缺抵扣额",
+   "waiting_voucher": "待生成凭证",
+   "waiting_ncc_entry": "待录入 NCC",
+   "waiting_writeback": "待回写易税",
+   "closed": "已闭环",
+   "exception": "异常",
+   "not_applicable": "无需处理",
+   "no_action": "无需处理"
+  },
+  "projects": [
+   {
+    "project": "proj_b",
+    "total": 29,
+    "closed": 17,
+    "na": 5
+   },
+   {
+    "project": "proj_a",
+    "total": 630,
+    "closed": 508,
+    "na": 74
+   },
+   {
+    "project": "proj_d",
+    "total": 9,
+    "closed": 5,
+    "na": 0
+   },
+   {
+    "project": "proj_c",
+    "total": 141,
+    "closed": 41,
+    "na": 29
+   }
+  ],
+  "exceptions": {
+   "open": 20,
+   "handling": 0,
+   "total": 283
+  },
+  "sync": {
+   "lastAt": "2027-01-02 16:00:15",
+   "failedRuns": 34
+  },
+  "builtAt": "2027-01-02T13:56:23.824Z",
+  "statusSource": "现算（不落库）"
+ },
+ "/api/meta/calibers": {
+  "version": "caliber-v1.0",
+  "generated": "2026-11-13",
+  "note": "口径字典落盘（方案 §6.6 步 0）。纯文档资产，无代码引用，登记现状口径；目标口径单独标注 target，未经实施不代表代码行为。来源：docs/口径字典与规则外置方案_20261112.md，关键条目已与源码抽查核对。",
+  "decisions": [
+   {
+    "date": "2026-11-13",
+    "by": "用户",
+    "text": "财务工作不允许容差：凡涉及容差放行的差异，一律提示人工审核。登记为 K-31/K-32 目标口径；代码改造另列独立项评估确认后实施。"
+   }
+  ],
+  "total": 82,
+  "allTotal": 82,
+  "scopes": [
+   {
+    "scope": "全系统",
+    "count": 5
+   },
+   {
+    "scope": "OA 单据",
+    "count": 1
+   },
+   {
+    "scope": "OA 同步",
+    "count": 1
+   },
+   {
+    "scope": "单据分类",
+    "count": 3
+   },
+   {
+    "scope": "待判池",
+    "count": 1
+   },
+   {
+    "scope": "科目体系",
+    "count": 4
+   },
+   {
+    "scope": "展示",
+    "count": 3
+   },
+   {
+    "scope": "凭证模板",
+    "count": 7
+   }
+  ],
+  "items": [
+   {
+    "id": "K-01",
+    "name": "四账簿注册表",
+    "scope": "全系统",
+    "rule": "松岭/竹溪/梅园/枫林43MW；唯一来源 books.json + cfgMod，禁硬编码",
+    "sample": {
+     "input": "枫林旗泽林490MW风电项目升压站",
+     "expect": "exclude 命中 → matchBook=null"
+    },
+    "source": "config/books.json; backend/config/index.js:107-119"
+   },
+   {
+    "id": "K-02",
+    "name": "账簿范围唯一来源",
+    "scope": "全系统",
+    "rule": "booksInScope()/assertInScope；范围外写操作直接抛错",
+    "sample": {
+     "input": "book=proj_c",
+     "expect": "通过；未知 book → 抛不在范围内"
+    },
+    "source": "backend/config/index.js:48-95"
+   },
+   {
+    "id": "K-03",
+    "name": "项目归属五级判定",
+    "scope": "OA 单据",
+    "rule": "标题→项目名称→财务组织→填制单位→成本归集部门",
+    "sample": {
+     "input": "CLSQD 单",
+     "expect": "靠成本归集部门救回归属"
+    },
+    "source": "backend/normalizers/oa.js:33-132"
+   },
+   {
+    "id": "K-04",
+    "name": "OA 期间起点 periodFrom",
+    "scope": "OA 同步",
+    "rule": "早于账簿 periodFrom 的单据丢弃计 beforePeriodStart",
+    "sample": {
+     "input": "枫林 endTime<2026-07",
+     "expect": "丢弃"
+    },
+    "source": "backend/normalizers/oa.js:170-181; books.json"
+   },
+   {
+    "id": "K-05",
+    "name": "OA 流程 11 类目枚举",
+    "scope": "单据分类",
+    "rule": "固定 11 类；js/json/config validate 三处重复待收口",
+    "sample": {
+     "input": "招待费用报销单-…",
+     "expect": "report"
+    },
+    "source": "rules/processClassify.js:12-26; config/rules/process-types.json"
+   },
+   {
+    "id": "K-06",
+    "name": "报销类型映射",
+    "scope": "单据分类",
+    "rule": "标题正则→reportType；差旅平台先于差旅",
+    "sample": {
+     "input": "【差旅平台】差旅申请单",
+     "expect": "差旅平台差旅（非差旅费）"
+    },
+    "source": "rules/processClassify.js:99-108"
+   },
+   {
+    "id": "K-07",
+    "name": "付款类单号前缀",
+    "scope": "单据分类",
+    "rule": "XMBZJJHSQ*→资金计划，不生成凭证",
+    "sample": {
+     "input": "示例单号0155…",
+     "expect": "资金计划"
+    },
+    "source": "rules/processClassify.js:111-114"
+   },
+   {
+    "id": "K-08",
+    "name": "待判池剔除口径",
+    "scope": "待判池",
+    "rule": "11 前缀+16 部门词+18 项目词",
+    "sample": {
+     "input": "docNo=SBFL202609001",
+     "expect": "不进池"
+    },
+    "source": "config/rules/pending-judge.json"
+   }
+  ]
+ },
+ "/api/oa/docs/891": {
+  "oa": {
+   "id": 891,
+   "doc_no": "示例单号0156",
+   "fd_id": "OAID0177",
+   "process_type": "operator_a",
+   "category_v1": "其他",
+   "title": "开票申请表（经办人甲）-项目负责人-2026-12-31 16:44",
+   "applicant": "项目负责人",
+   "department": null,
+   "project": "proj_a",
+   "amount_cents": 1382008,
+   "amount_source": "form",
+   "business_date": "2026-12-31",
+   "completed_at": "2027-01-02 11:02:00",
+   "needs_invoice_auto": 0,
+   "needs_invoice_final": null,
+   "missing_action": "not_applicable",
+   "business_scope": "in_scope",
+   "processing_status": "not_applicable",
+   "source_updated_at": "2027-01-02 11:02:00",
+   "source_hash": "fc15985842b8ce13",
+   "first_seen_at": "2027-01-02 11:11:09",
+   "last_seen_at": "2027-01-02 16:00:03",
+   "created_at": "2027-01-02 11:11:09",
+   "updated_at": "2027-01-02 11:11:14",
+   "attach_checked_at": null,
+   "attach_count": null,
+   "next_action": "none",
+   "stored": {
+    "processing_status": "not_applicable",
+    "next_action": "none",
+    "amount_cents": 1382008,
+    "amount_source": "form"
+   }
+  },
+  "invoices": [],
+  "vouchers": [],
+  "attachments": [],
+  "history": [
+   {
+    "from_status": "new",
+    "to_status": "not_applicable",
+    "reason_json": "{\"nextAction\":\"none\",\"blockers\":[],\"ruleVersion\":\"status-v3.0\",\"closureFailed\":[\"invoice_relation\",\"yishui_collected\",\"deduction_confirmed\",\"voucher_bound\",\"amount_consistent\"]}",
+    "at": "2027-01-02 11:11:14"
+   }
+  ],
+  "exceptions": [],
+  "drafts": [],
+  "amountVerified": null,
+  "invoiceWaivers": [],
+  "statusLabel": "无需处理",
+  "severity": "muted",
+  "nextAction": null,
+  "statusView": {
+   "known": true,
+   "terminal": true,
+   "exempt": true,
+   "todo": false
+  },
+  "statusReasons": [
+   {
+    "code": "not_applicable",
+    "text": "这类单据不需要发票（借款/转账/评审/计划等），或不在本期范围"
+   }
+  ],
+  "statusRefreshed": 0,
+  "statusStale": false
+ },
+ "/api/v3/docs/891/form": {
+  "oa": {
+   "id": 891,
+   "docNo": "示例单号0157",
+   "title": "开票申请表（经办人甲）-项目负责人-2026-12-31 16:44",
+   "processType": "operator_a",
+   "processLabel": "经办人甲",
+   "applicant": "项目负责人",
+   "department": null,
+   "project": "proj_a",
+   "projectLabel": "松岭",
+   "completedAt": "2027-01-02 11:02:00",
+   "businessDate": "2026-12-31",
+   "amountCents": 1382008,
+   "counterparty": null
+  },
+  "flowKind": "document",
+  "summary": [
+   {
+    "label": "流程类型",
+    "value": "经办人甲"
+   },
+   {
+    "label": "金额",
+    "value": "示例金额"
+   },
+   {
+    "label": "申请人",
+    "value": "项目负责人"
+   },
+   {
+    "label": "日期",
+    "value": "2026-12-31"
+   }
+  ],
+  "fields": [
+   {
+    "label": "单位名字",
+    "value": "示例科技有限公司"
+   },
+   {
+    "label": "申请开票类型",
+    "value": "增值税专用发票"
+   },
+   {
+    "label": "日期",
+    "value": "2026-12-31"
+   },
+   {
+    "label": "申请开票金额",
+    "value": "示例金额"
+   },
+   {
+    "label": "不含税金额",
+    "value": "示例金额"
+   },
+   {
+    "label": "税额",
+    "value": "示例金额"
+   },
+   {
+    "label": "本次预徽增值税",
+    "value": "0.00"
+   },
+   {
+    "label": "异地其他税费合计",
+    "value": "0.00"
+   }
+  ]
+ },
+ "/api/v3/docs/891/chain": {
+  "events": [],
+  "oa": {
+   "id": 891,
+   "docNo": "示例单号0158",
+   "title": "开票申请表（经办人甲）-项目负责人-2026-12-31 16:44",
+   "applicant": "项目负责人",
+   "department": null,
+   "project": "proj_a",
+   "projectLabel": "松岭",
+   "processType": "operator_a",
+   "completedAt": "2027-01-02 11:02:00",
+   "businessDate": "2026-12-31",
+   "amountCents": 1382008,
+   "amountSource": "form"
+  },
+  "status": "not_applicable",
+  "statusView": {
+   "known": true,
+   "terminal": true,
+   "exempt": true,
+   "todo": false
+  },
+  "statusLabel": "无需处理",
+  "severity": "muted",
+  "nextAction": "none",
+  "steps": [
+   {
+    "key": "oa",
+    "label": "OA",
+    "state": "skip",
+    "amountCents": 1382008,
+    "status": "无需处理",
+    "source": "表单金额（已入库）"
+   },
+   {
+    "key": "invoice",
+    "label": "发票",
+    "state": "skip",
+    "amountCents": null,
+    "status": "0 张",
+    "source": "本地发票 / OA 附件 / 易税"
+   },
+   {
+    "key": "ncc",
+    "label": "NCC 凭证",
+    "state": "skip",
+    "amountCents": null,
+    "status": "0 张凭证",
+    "source": "NCC 凭证（占用额优先）"
+   },
+   {
+    "key": "yishui",
+    "label": "易税",
+    "state": "skip",
+    "amountCents": null,
+    "status": "",
+    "source": "易税 operate_status（10/15/20=已提交）"
+   },
+   {
+    "key": "writeback",
+    "label": "回写",
+    "state": "skip",
+    "amountCents": null,
+    "status": "",
+    "source": "易税 book_period / book_no"
+   }
+  ],
+  "compare": {
+   "columns": [
+    "oa",
+    "ncc",
+    "yishui"
+   ],
+   "total": {
+    "kind": "total",
+    "label": "合计",
+    "oa": 2245350,
+    "ncc": null,
+    "yishui": null,
+    "diffCents": null
+   },
+   "rows": [],
+   "groups": [
+    {
+     "key": "ticket",
+     "label": "按票号对齐",
+     "rows": []
+    },
+    {
+     "key": "mapping",
+     "label": "按费用项目 / 科目映射对齐",
+     "rows": []
+    },
+    {
+     "key": "unaligned",
+     "label": "未对齐（不参与差额）",
+     "rows": []
+    }
+   ],
+   "notes": [
+    "OA 合计取表单金额（已入库）（与规则层同一口径）"
+   ],
+   "toleranceCents": 12345,
+   "unit": "cents",
+   "dedupe": {
+    "kept": 0,
+    "stale": 0,
+    "ties": 0
+   },
+   "oaAmountField": "form"
+  },
+  "invoices": [],
+  "vouchers": [],
+  "blockers": [],
+  "exceptions": [],
+  "rawExceptions": [],
+  "builtAt": "2027-01-02T13:44:06.668Z"
+ },
+ "/api/oa/docs/891/timeline": {
+  "oaId": 891,
+  "docNo": "示例单号0159",
+  "title": "开票申请表（经办人甲）-项目负责人-2026-12-31 16:44",
+  "currentStatus": "not_applicable",
+  "nextAction": "none",
+  "events": [
+   {
+    "at": "2027-01-02 11:11:09",
+    "stage": "fetch",
+    "label": "OA 抓取入库",
+    "detail": "来源更新 2027-01-02 11:02:00"
+   },
+   {
+    "at": "2027-01-02 11:11:14",
+    "stage": "status",
+    "label": "状态：新抓取 → 无需处理",
+    "detail": null
+   }
+  ],
+  "stages": [
+   "fetch",
+   "attach",
+   "invoice",
+   "yishui",
+   "deduction",
+   "draft",
+   "bind",
+   "writeback"
+  ],
+  "storedStatus": "not_applicable",
+  "storedNextAction": "none"
+ },
+ "/api/oa/docs/891/verify-context": {
+  "oaId": 891,
+  "docNo": "示例单号0160",
+  "title": "开票申请表（经办人甲）-项目负责人-2026-12-31 16:44",
+  "processType": "operator_a",
+  "project": "proj_a",
+  "applicant": "项目负责人",
+  "status": "not_applicable",
+  "statusLabel": "无需处理",
+  "statusView": {
+   "known": true,
+   "terminal": true,
+   "exempt": true,
+   "todo": false
+  },
+  "done": true,
+  "statusReasons": [
+   {
+    "code": "not_applicable",
+    "text": "这类单据不需要发票（借款/转账/评审/计划等），或不在本期范围"
+   }
+  ],
+  "amount": {
+   "cents": 1382008,
+   "source": "form",
+   "sourceLabel": "表单金额（已入库）",
+   "storedCents": 1382008,
+   "storedSource": "form"
+  },
+  "invoices": [],
+  "invoiceTotalCents": 12345,
+  "coverage": {
+   "compared": true,
+   "invoiceCents": 12345,
+   "oaNetCents": 1382008,
+   "diffCents": 1382008,
+   "waived": false,
+   "deferred": false,
+   "carry": false,
+   "toleranceCents": 12345
+  },
+  "diff": {
+   "cents": null,
+   "direction": null,
+   "absCents": null
+  },
+  "vouchers": [],
+  "drafts": [],
+  "checks": [
+   {
+    "key": "invoice_relation",
+    "label": "单据已有发票关系",
+    "ok": false,
+    "blocking": true
+   },
+   {
+    "key": "yishui_collected",
+    "label": "发票已采集易税",
+    "ok": false,
+    "blocking": true
+   },
+   {
+    "key": "deduction_confirmed",
+    "label": "抵扣额已取到",
+    "ok": false,
+    "blocking": true
+   },
+   {
+    "key": "voucher_bound",
+    "label": "凭证已绑定",
+    "ok": false,
+    "blocking": true
+   },
+   {
+    "key": "voucher_posted",
+    "label": "凭证已记账",
+    "ok": false,
+    "blocking": false
+   },
+   {
+    "key": "yishui_written_back",
+    "label": "易税已回写",
+    "ok": true,
+    "blocking": true
+   },
+   {
+    "key": "amount_consistent",
+    "label": "三方金额一致",
+    "ok": false,
+    "blocking": true
+   }
+  ],
+  "failedChecks": [
+   {
+    "key": "invoice_relation",
+    "label": "单据已有发票关系"
+   },
+   {
+    "key": "yishui_collected",
+    "label": "发票已采集易税"
+   },
+   {
+    "key": "deduction_confirmed",
+    "label": "抵扣额已取到"
+   },
+   {
+    "key": "voucher_bound",
+    "label": "凭证已绑定"
+   },
+   {
+    "key": "amount_consistent",
+    "label": "三方金额一致"
+   }
+  ],
+  "exceptions": [],
+  "sharedGroup": null,
+  "decisions": [],
+  "options": [
+   {
+    "kind": "verify_basis",
+    "label": "以凭证 / 批准额为准（人工核实金额）",
+    "description": "确认凭证或实际批准额才是对的：豁免闭环「三方金额一致」校验。不改单据金额、不动发票与凭证，可撤销。",
+    "decisionType": "amount_verified",
+    "needNote": true,
+    "available": true,
+    "disabledReason": null,
+    "defaultBasis": "approved",
+    "defaultBasisCents": 1382008,
+    "existing": null,
+    "impact": {
+     "fromStatus": "not_applicable",
+     "fromStatusLabel": "无需处理",
+     "toStatus": "not_applicable",
+     "toStatusLabel": "无需处理",
+     "willPass": [
+      "三方金额一致"
+     ],
+     "willStillFail": [
+      "单据已有发票关系",
+      "发票已采集易税",
+      "抵扣额已取到",
+      "凭证已绑定"
+     ],
+     "canGenerateVoucher": false,
+     "effect": "状态：无需处理 → 无需处理；将通过校验：三方金额一致；仍卡在：单据已有发票关系、发票已采集易税、抵扣额已取到、凭证已绑定"
+    }
+   },
+   {
+    "kind": "waive_short",
+    "label": "差额无需发票（不再补票，按发票金额结单）",
+    "description": "确认差额不需要发票：单据按发票金额闭环，不再催补票。会关闭票额类未决异常。",
+    "decisionType": "invoice_short_waived",
+    "needNote": true,
+    "available": false,
+    "disabledReason": "当前没有可比的发票合计",
+    "conflict": null,
+    "impact": {
+     "fromStatus": "not_applicable",
+     "fromStatusLabel": "无需处理",
+     "toStatus": "not_applicable",
+     "toStatusLabel": "无需处理",
+     "willPass": [],
+     "willStillFail": [
+      "单据已有发票关系",
+      "发票已采集易税",
+      "抵扣额已取到",
+      "凭证已绑定",
+      "三方金额一致"
+     ],
+     "canGenerateVoucher": false,
+     "effect": "状态：无需处理 → 无需处理；仍卡在：单据已有发票关系、发票已采集易税、抵扣额已取到、凭证已绑定、三方金额一致"
+    }
+   },
+   {
+    "kind": "defer_short",
+    "label": "后续补票（先按现票入账，剩余留流程待补）",
+    "description": "确认差额后续会补票：先按现有发票入账，剩余差额留在流程里，补票到后再生成补差凭证。",
+    "decisionType": "invoice_short_deferred",
+    "needNote": true,
+    "available": false,
+    "disabledReason": "当前没有可比的发票合计",
+    "conflict": null,
+    "impact": {
+     "fromStatus": "not_applicable",
+     "fromStatusLabel": "无需处理",
+     "toStatus": "not_applicable",
+     "toStatusLabel": "无需处理",
+     "willPass": [],
+     "willStillFail": [
+      "单据已有发票关系",
+      "发票已采集易税",
+      "抵扣额已取到",
+      "凭证已绑定",
+      "三方金额一致"
+     ],
+     "canGenerateVoucher": false,
+     "effect": "状态：无需处理 → 无需处理；仍卡在：单据已有发票关系、发票已采集易税、抵扣额已取到、凭证已绑定、三方金额一致"
+    }
+   },
+   {
+    "kind": "carry_over",
+    "label": "多出票额结转下期（本期单据闭环，凭证挂待关联）",
+    "description": "确认多出的票额留到下次结算再关联：本期单据闭环，凭证侧差额不再阻断（凭证仍显示待关联）。",
+    "decisionType": "invoice_over_carry",
+    "needNote": true,
+    "available": false,
+    "disabledReason": "当前没有可比的发票合计",
+    "conflict": null,
+    "impact": {
+     "fromStatus": "not_applicable",
+     "fromStatusLabel": "无需处理",
+     "toStatus": "not_applicable",
+     "toStatusLabel": "无需处理",
+     "willPass": [],
+     "willStillFail": [
+      "单据已有发票关系",
+      "发票已采集易税",
+      "抵扣额已取到",
+      "凭证已绑定",
+      "三方金额一致"
+     ],
+     "canGenerateVoucher": false,
+     "effect": "状态：无需处理 → 无需处理；仍卡在：单据已有发票关系、发票已采集易税、抵扣额已取到、凭证已绑定、三方金额一致"
+    }
+   },
+   {
+    "kind": "fix_amount",
+    "label": "修正单据金额（金额取错时）",
+    "description": "单据金额本身取错了：把单据金额改成正确金额后按新金额重新校验（不是豁免）。不改发票与凭证，留审计记录。",
+    "decisionType": null,
+    "needNote": true,
+    "available": true,
+    "disabledReason": null,
+    "suggestedAmountCents": 12345,
+    "impact": {
+     "fromStatus": "not_applicable",
+     "fromStatusLabel": "无需处理",
+     "toStatus": "not_applicable",
+     "toStatusLabel": "无需处理",
+     "willPass": [],
+     "willStillFail": [
+      "单据已有发票关系",
+      "发票已采集易税",
+      "抵扣额已取到",
+      "凭证已绑定",
+      "三方金额一致"
+     ],
+     "canGenerateVoucher": false,
+     "effect": "状态：无需处理 → 无需处理；仍卡在：单据已有发票关系、发票已采集易税、抵扣额已取到、凭证已绑定、三方金额一致"
+    }
+   },
+   {
+    "kind": "ack",
+    "label": "仅人工核实留痕（关闭未决异常，不改闭环口径）",
+    "description": "只把未决异常记录标为已核实并留下审计，不改变金额校验口径，也不改状态。",
+    "decisionType": null,
+    "needNote": false,
+    "available": false,
+    "disabledReason": "当前没有未决异常可关闭",
+    "impact": {
+     "fromStatus": "not_applicable",
+     "fromStatusLabel": "无需处理",
+     "toStatus": "not_applicable",
+     "toStatusLabel": "无需处理",
+     "willPass": [],
+     "willStillFail": [
+      "单据已有发票关系",
+      "发票已采集易税",
+      "抵扣额已取到",
+      "凭证已绑定",
+      "三方金额一致"
+     ],
+     "canGenerateVoucher": false,
+     "effect": "只关闭未决异常记录，不改变闭环口径与状态"
+    }
+   },
+   {
+    "kind": "cancel",
+    "label": "撤销已有人工裁定",
+    "description": "撤销一条已生效的裁定，恢复系统按原始数据校验；已关闭的票额类异常会重新打开。",
+    "decisionType": null,
+    "needNote": false,
+    "available": false,
+    "disabledReason": "当前没有可撤销的人工裁定",
+    "cancelTypes": [],
+    "impact": null
+   }
+  ],
+  "generatedAt": "2027-01-02T13:56:23.885Z"
+ },
+ "/api/workbench/docs/891": {
+  "oa": {
+   "id": 891,
+   "doc_no": "示例单号0161",
+   "fd_id": "OAID0178",
+   "process_type": "operator_a",
+   "category_v1": "其他",
+   "title": "开票申请表（经办人甲）-项目负责人-2026-12-31 16:44",
+   "applicant": "项目负责人",
+   "department": null,
+   "project": "proj_a",
+   "amount_cents": 1382008,
+   "amount_source": "form",
+   "business_date": "2026-12-31",
+   "completed_at": "2027-01-02 11:02:00",
+   "needs_invoice_auto": 0,
+   "needs_invoice_final": null,
+   "missing_action": "not_applicable",
+   "business_scope": "in_scope",
+   "processing_status": "not_applicable",
+   "source_updated_at": "2027-01-02 11:02:00",
+   "source_hash": "fc15985842b8ce13",
+   "first_seen_at": "2027-01-02 11:11:09",
+   "last_seen_at": "2027-01-02 16:00:03",
+   "created_at": "2027-01-02 11:11:09",
+   "updated_at": "2027-01-02 11:11:14",
+   "attach_checked_at": null,
+   "attach_count": null,
+   "next_action": "none",
+   "stored": {
+    "processing_status": "not_applicable",
+    "next_action": "none",
+    "amount_cents": 1382008,
+    "amount_source": "form"
+   }
+  },
+  "invoices": [],
+  "vouchers": [],
+  "attachments": [],
+  "history": [
+   {
+    "from_status": "new",
+    "to_status": "not_applicable",
+    "reason_json": "{\"nextAction\":\"none\",\"blockers\":[],\"ruleVersion\":\"status-v3.0\",\"closureFailed\":[\"invoice_relation\",\"yishui_collected\",\"deduction_confirmed\",\"voucher_bound\",\"amount_consistent\"]}",
+    "at": "2027-01-02 11:11:14"
+   }
+  ],
+  "exceptions": [],
+  "drafts": [],
+  "amountVerified": null,
+  "invoiceWaivers": [],
+  "statusLabel": "无需处理",
+  "severity": "muted",
+  "nextAction": null,
+  "statusView": {
+   "known": true,
+   "terminal": true,
+   "exempt": true,
+   "todo": false
+  },
+  "statusReasons": [
+   {
+    "code": "not_applicable",
+    "text": "这类单据不需要发票（借款/转账/评审/计划等），或不在本期范围"
+   }
+  ],
+  "statusRefreshed": 0,
+  "statusStale": false
+ },
+ "/api/closure/891": {
+  "oaId": 891,
+  "docNo": "示例单号0162",
+  "project": "proj_a",
+  "processType": "operator_a",
+  "amountCents": 1382008,
+  "status": "not_applicable",
+  "closed": false,
+  "statusView": {
+   "known": true,
+   "terminal": true,
+   "exempt": true,
+   "todo": false
+  },
+  "exempt": true,
+  "failed": [
+   "invoice_relation",
+   "yishui_collected",
+   "deduction_confirmed",
+   "voucher_bound",
+   "amount_consistent"
+  ],
+  "advisory": [
+   "voucher_posted"
+  ],
+  "checks": [
+   {
+    "no": 1,
+    "key": "invoice_relation",
+    "label": "单据已有发票关系",
+    "ok": false,
+    "blocking": true,
+    "detail": {
+     "count": 0,
+     "confirmed": 0,
+     "skipped": false
+    }
+   },
+   {
+    "no": 2,
+    "key": "yishui_collected",
+    "label": "发票已采集易税",
+    "ok": false,
+    "blocking": true,
+    "detail": {
+     "notCollected": [],
+     "skipped": false
+    }
+   },
+   {
+    "no": 3,
+    "key": "deduction_confirmed",
+    "label": "抵扣额已取到",
+    "ok": false,
+    "blocking": true,
+    "detail": {
+     "missing": 0,
+     "conflict": 0,
+     "unregistered": 0,
+     "missingNos": []
+    }
+   },
+   {
+    "no": 4,
+    "key": "voucher_bound",
+    "label": "凭证已绑定",
+    "ok": false,
+    "blocking": true,
+    "detail": {
+     "boundCount": 0,
+     "postedCount": 0,
+     "draftStatus": null
+    }
+   },
+   {
+    "no": 5,
+    "key": "voucher_posted",
+    "label": "凭证已记账",
+    "ok": false,
+    "blocking": false,
+    "detail": {
+     "postedCount": 0
+    }
+   },
+   {
+    "no": 6,
+    "key": "yishui_written_back",
+    "label": "易税已回写",
+    "ok": true,
+    "blocking": true,
+    "detail": {
+     "required": false,
+     "applicable": false,
+     "skipped": true,
+     "pending": 0,
+     "pendingNos": []
+    }
+   },
+   {
+    "no": 7,
+    "key": "amount_consistent",
+    "label": "三方金额一致",
+    "ok": false,
+    "blocking": true,
+    "detail": {
+     "amountVerified": null,
+     "invoiceShortWaived": null,
+     "invoiceShortDeferred": null,
+     "invoiceOverCarry": null,
+     "voucherDiffWaivedBy": null,
+     "oaAmountCents": 1382008,
+     "subsidyCents": null,
+     "subsidySource": null,
+     "excludedT0Cents": null,
+     "oaNetCents": 1382008,
+     "excludedDocNoT0": 0,
+     "compareMode": "doc",
+     "invoiceTotalCents": 12345,
+     "diffOaInvoice": 2245350,
+     "diffOaInvoiceSigned": 2245350,
+     "invoiceCompared": true,
+     "ctripSkip": false,
+     "voucherChecks": [],
+     "nonOaCents": null,
+     "voucherMismatch": [],
+     "voucherUnknown": [],
+     "toleranceCents": 12345
+    }
+   }
+  ],
+  "invoices": [],
+  "voucher": {
+   "hasDraft": false,
+   "draftStatus": null,
+   "activeDraftStatus": null,
+   "boundCount": 0,
+   "postedCount": 0,
+   "debitCents": null,
+   "checks": [],
+   "allocations": []
+  },
+  "writeback": {
+   "required": false,
+   "applicable": false,
+   "ok": true,
+   "pendingCount": 0,
+   "pendingNos": []
+  },
+  "nextAction": "none"
+ },
+ "/api/invoices/1113": {
+  "id": 1113,
+  "invoiceCode": null,
+  "invoiceNo": "ID0063",
+  "invoiceDate": "2026-12-29",
+  "sellerName": "示例合作方0078",
+  "sellerTaxNo": "91330201MA2J4T5Q34",
+  "buyerName": null,
+  "buyerTaxNo": "ID0045",
+  "invoiceType": "32",
+  "amountCents": 1945018,
+  "taxCents": 31671,
+  "totalCents": 1964345,
+  "deductibleCents": null,
+  "sourceType": "upload",
+  "collectionStatus": "collected",
+  "deductionStatus": "pending",
+  "yishuiId": "227460",
+  "firstSeenAt": "2026-12-30 09:33:20",
+  "lastSeenAt": "2026-12-30 09:33:20",
+  "ysStatus": "05",
+  "certified": false,
+  "deduct": {
+   "kind": "none",
+   "label": "不可抵扣",
+   "cents": null,
+   "certified": false,
+   "note": "全电发票（普通）不产生进项抵扣（易税口径恒为 0）"
+  },
+  "handovers": [],
+  "yishuiLines": [
+   {
+    "id": 1360,
+    "inv_no": "ID0064",
+    "pro_id": "546",
+    "pro_name": "【示例建工】示例发电改造项目",
+    "keep_no": null,
+    "book": "proj_a",
+    "book_period": null,
+    "book_no": null,
+    "amount_tax_cents": 1964345,
+    "no_tax_cents": 1945018,
+    "tax_cents": 31671,
+    "deduction_cents": null,
+    "operate_status": "05",
+    "billing_date": "2026-12-29",
+    "seller": "示例合作方0079",
+    "commodity": "*建筑服务*切割工程",
+    "inv_type": "32"
+   }
+  ],
+  "yishuiSummary": null,
+  "files": [
+   {
+    "id": 292,
+    "file_path": "data\\raw\\upload\\877\\wb_20261230013317.pdf",
+    "file_hash": null,
+    "mime_type": "application/pdf",
+    "source": "manual_upload",
+    "ocr_status": "done",
+    "ocr_result_json": "{\"totalTax\":316.83,\"billingDate\":\"2026-12-29\",\"totalAmount\":31683.17,\"allowUpdateUserInfo\":false,\"orgPath\":\"https://hnsjfz.hnyskj.com.cn:18053/dev-api/file/statics/ID0065/2026/12/30/24bfc26a-1680-4520-9e7f-561e52e13167.pdf\",\"purchaseTax\":\"ID0045\",\"filePath\":\"https://hnsjfz.hnyskj.com.cn:18053/dev-api/file/statics/ID0066/2026/12/30/8ff4171e-5a2b-46c6-a593-467bed102a39.jpg\",\"invoiceNumber\":\"ID0067\",…",
+    "created_at": "2026-12-30 09:33:20"
+   }
+  ],
+  "relations": [
+   {
+    "relation_id": 1422,
+    "oa_id": 877,
+    "relation_source": "manual_upload",
+    "confidence": 100,
+    "matched_by": "upload_ocr",
+    "confirmed": 0,
+    "confirmed_at": null,
+    "doc_no": "示例单号0163",
+    "title": "ERP-分包最终结算单(成本)示例发电改造项目-未确认-示例合作方0080-32000.00-2026-12-26 18:32",
+    "applicant": "示例人员0113",
+    "project": "proj_a",
+    "processing_status": "waiting_writeback",
+    "oa_amount_cents": 1964345
+   }
+  ],
+  "vouchers": [
+   {
+    "id": 684,
+    "pk_voucher": "1001AS1000000080R82L",
+    "book": "proj_a",
+    "period": "12",
+    "voucher_no": 64,
+    "voucher_date": "2026-12-30",
+    "summary": "示例合作方0081劳务分包结算",
+    "vanished_at": null,
+    "writeback_status": "pending"
+   }
+  ],
+  "deductionCheck": null,
+  "matchV3": {
+   "kind": "ordinary",
+   "status": "none",
+   "reason": "no_candidate",
+   "outOfScope": false,
+   "pendingSellerTax": false,
+   "yishuiInvoiceId": null,
+   "yishuiLineId": null,
+   "proId": null,
+   "scope": null,
+   "missing": [],
+   "count": null
+  }
+ },
+ "/api/vouchers/694": {
+  "id": 694,
+  "pkVoucher": "1001AS1000000080RC8S",
+  "book": "proj_a",
+  "fiscalYear": 2026,
+  "period": "12",
+  "voucherNo": 74,
+  "voucherDate": "2026-12-30",
+  "summary": "开发票预缴税款",
+  "vanished": false,
+  "vanishedAt": null,
+  "vanishNote": null,
+  "debitCents": 1900610,
+  "creditCents": 1900610,
+  "lineCount": 6,
+  "postingStatus": "unposted",
+  "firstSeenAt": "2026-12-30 17:11:11",
+  "lastSeenAt": "2026-12-30 17:11:11",
+  "oaExempt": false,
+  "oaExemptNote": null,
+  "lines": [
+   {
+    "line_no": 1,
+    "direction": "借",
+    "subject_path": "应交税费\\应交城市维护建设税",
+    "subject_code": "222102",
+    "subject_name": "应交税费\\应交城市维护建设税",
+    "summary": "开发票预缴税款",
+    "debit_cents": 89913,
+    "credit_cents": 12345,
+    "aux_json": "[\"项目：【示例建工】示例发电改造项目\"]",
+    "line_date": "2026-12-30",
+    "aux": [
+     "项目：【示例建工】示例发电改造项目"
+    ],
+    "auxText": "项目：【示例建工】示例发电改造项目",
+    "subjectFull": "应交税费\\应交城市维护建设税",
+    "subjectLabel": "应交税费·应交城市维护建设税"
+   },
+   {
+    "line_no": 2,
+    "direction": "借",
+    "subject_path": "应交税费\\地方教育费附加",
+    "subject_code": "222104",
+    "subject_name": "应交税费\\地方教育费附加",
+    "summary": "开发票预缴税款",
+    "debit_cents": 43372,
+    "credit_cents": 12345,
+    "aux_json": "[\"项目：【示例建工】示例发电改造项目\"]",
+    "line_date": "2026-12-30",
+    "aux": [
+     "项目：【示例建工】示例发电改造项目"
+    ],
+    "auxText": "项目：【示例建工】示例发电改造项目",
+    "subjectFull": "应交税费\\地方教育费附加",
+    "subjectLabel": "应交税费·地方教育费附加"
+   },
+   {
+    "line_no": 3,
+    "direction": "借",
+    "subject_path": "应交税费\\教育费附加",
+    "subject_code": "222103",
+    "subject_name": "应交税费\\教育费附加",
+    "summary": "开发票预缴税款",
+    "debit_cents": 58886,
+    "credit_cents": 12345,
+    "aux_json": "[\"项目：【示例建工】示例发电改造项目\"]",
+    "line_date": "2026-12-30",
+    "aux": [
+     "项目：【示例建工】示例发电改造项目"
+    ],
+    "auxText": "项目：【示例建工】示例发电改造项目",
+    "subjectFull": "应交税费\\教育费附加",
+    "subjectLabel": "应交税费·教育费附加"
+   },
+   {
+    "line_no": 4,
+    "direction": "借",
+    "subject_path": "应交税费\\预交增值税.",
+    "subject_code": "222113",
+    "subject_name": "应交税费\\预交增值税.",
+    "summary": "开发票预缴税款",
+    "debit_cents": 1563726,
+    "credit_cents": 12345,
+    "aux_json": "[]",
+    "line_date": "2026-12-30",
+    "aux": [],
+    "auxText": null,
+    "subjectFull": "应交税费\\预交增值税.",
+    "subjectLabel": "应交税费·预交增值税."
+   },
+   {
+    "line_no": 5,
+    "direction": "借",
+    "subject_path": "应交税费\\应交企业所得税",
+    "subject_code": "222109",
+    "subject_name": "应交税费\\应交企业所得税",
+    "summary": "开发票预缴税款",
+    "debit_cents": 194091,
+    "credit_cents": 12345,
+    "aux_json": "[]",
+    "line_date": "2026-12-30",
+    "aux": [],
+    "auxText": null,
+    "subjectFull": "应交税费\\应交企业所得税",
+    "subjectLabel": "应交税费·应交企业所得税"
+   },
+   {
+    "line_no": 6,
+    "direction": "贷",
+    "subject_path": "其他货币资金\\外埠存款",
+    "subject_code": "101201",
+    "subject_name": "其他货币资金\\外埠存款",
+    "summary": "开发票预缴税款",
+    "debit_cents": 12345,
+    "credit_cents": 1900610,
+    "aux_json": "[]",
+    "line_date": "2026-12-30",
+    "aux": [],
+    "auxText": null,
+    "subjectFull": "其他货币资金\\外埠存款",
+    "subjectLabel": "其他货币资金·外埠存款"
+   }
+  ],
+  "docs": [],
+  "invoices": [],
+  "binds": [
+   {
+    "id": 173,
+    "voucher_id": 694,
+    "draft_id": 199,
+    "pk_voucher": "1001AS1000000080RC8S",
+    "book": "proj_a",
+    "period": "12",
+    "voucher_no": 74,
+    "bound_by": "gateway",
+    "bound_at": "2026-12-30 17:11:11",
+    "verify_json": "{\"method\":\"gateway_verified\",\"outboxId\":864,\"at\":\"2026-12-30 17:11:11\",\"num\":74}",
+    "draft_no": "DR-NH-202612-078",
+    "draft_status": "entered"
+   }
+  ],
+  "history": [],
+  "role": {
+   "role": "tax",
+   "needInvoice": false,
+   "expected": [
+    "payment",
+    "loan",
+    "transfer"
+   ],
+   "debitRoles": {
+    "tax": 3095518
+   },
+   "costSubjects": [],
+   "creditRole": "fund",
+   "version": "subject-role-v3"
+  },
+  "docsSumCents": 12345,
+  "docsDiffCents": null,
+  "chain": {
+   "oa": false,
+   "oaExempt": false,
+   "posted": false,
+   "yishui": null,
+   "writeback": null,
+   "oaState": "none",
+   "oaCount": 0,
+   "oaAllocCents": 12345,
+   "oaNeedCents": 1900610,
+   "oaShortCents": 1900610,
+   "oaGapCents": 12345,
+   "invoiceCount": 0,
+   "invoiceSubmitted": 0,
+   "invoiceWrittenBack": 0,
+   "invoiceTotalCents": 12345,
+   "invoiceNeedCents": 12345,
+   "invoiceShortCents": 12345,
+   "needInvoice": false,
+   "role": "tax",
+   "roleVersion": "subject-role-v3",
+   "expected": [
+    "payment",
+    "loan",
+    "transfer"
+   ],
+   "costSubjects": [],
+   "mislink": false,
+   "rewrite15": false,
+   "closing": null,
+   "closingNote": null,
+   "manualClosed": null,
+   "closed": false,
+   "block": "oa",
+   "label": "待关联单据"
+  },
+  "verdict": "wait",
+  "verdictCode": "chain:oa"
+ },
+ "/api/vouchers/694/docs": {
+  "voucherId": 694,
+  "total": 0,
+  "items": [],
+  "amountCents": 12345
+ },
+ "/api/vouchers/694/link-candidates": {
+  "voucherId": 694,
+  "debitCents": 1900610,
+  "book": "proj_a",
+  "period": "12",
+  "voucherNo": 74,
+  "voucherDate": "2026-12-30",
+  "oaExempt": false,
+  "role": "tax",
+  "needInvoice": false,
+  "expected": [
+   "payment",
+   "loan",
+   "transfer"
+  ],
+  "costSubjects": [],
+  "linkedCount": 0,
+  "linkedCents": 12345,
+  "gapCents": 12345,
+  "remainCents": 1900610,
+  "hint": {
+   "toleranceCents": 12345,
+   "nearCents": 31227
+  },
+  "q": null,
+  "total": 25,
+  "items": [
+   {
+    "oa_id": 820,
+    "doc_no": "示例单号0164",
+    "title": "示例单号0165年12月机械设备租赁结算单示例吊装有限公司-示例发电改造项目-葛红淳-2026-12-11 14:32",
+    "applicant": "示例人员0114",
+    "project": "proj_a",
+    "amount_cents": 1110345,
+    "business_date": "2026-12-11",
+    "completed_at": "2026-12-17 11:29:00",
+    "processing_status": "waiting_invoice",
+    "process_type": "subcontract",
+    "diff": 1295518,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 1110345,
+    "hit": null,
+    "roleHit": false
+   },
+   {
+    "oa_id": 892,
+    "doc_no": "示例单号0166",
+    "title": "转账通知单(贾梦媛14969.00元-2027-01-02 11:22)",
+    "applicant": "示例人员0115",
+    "project": "proj_a",
+    "amount_cents": 925454,
+    "business_date": "2027-01-02",
+    "completed_at": null,
+    "processing_status": "waiting_voucher",
+    "process_type": "transfer",
+    "diff": 1598618,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 925454,
+    "hit": null,
+    "roleHit": true
+   },
+   {
+    "oa_id": 401,
+    "doc_no": "JYSPRZBX(YS)2026060004",
+    "title": "【撤回-重新审批】-审批入账报销单（易税）-示例建工集团第二分公司-示例发电改造项目-项目保险费报销。-顾梦龙-示例金额元【易税】2026-06-12 09:19",
+    "applicant": "示例人员0116",
+    "project": "proj_a",
+    "amount_cents": 3001345,
+    "business_date": "2026-06-12",
+    "completed_at": "2026-06-12 10:46:00",
+    "processing_status": "no_action",
+    "process_type": "report",
+    "diff": 1804482,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 3001345,
+    "hit": null,
+    "roleHit": false
+   },
+   {
+    "oa_id": 893,
+    "doc_no": "示例单号0167",
+    "title": "转账通知单(项目负责人12356.32元-2027-01-02 15:52)",
+    "applicant": "项目负责人",
+    "project": "proj_a",
+    "amount_cents": 766080,
+    "business_date": "2027-01-02",
+    "completed_at": null,
+    "processing_status": "waiting_voucher",
+    "process_type": "transfer",
+    "diff": 1859886,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 766080,
+    "hit": null,
+    "roleHit": true
+   },
+   {
+    "oa_id": 896,
+    "doc_no": "示例单号0168",
+    "title": "转账通知单(项目负责人7447.40元-2027-01-02 14:59)",
+    "applicant": "项目负责人",
+    "project": "proj_a",
+    "amount_cents": 466636,
+    "business_date": "2027-01-02",
+    "completed_at": null,
+    "processing_status": "waiting_voucher",
+    "process_type": "transfer",
+    "diff": 2350778,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 466636,
+    "hit": null,
+    "roleHit": true
+   },
+   {
+    "oa_id": 884,
+    "doc_no": "示例单号0169",
+    "title": "【撤回-重新审批】-零星报销单-示例建工集团第二分公司-示例发电改造项目-6732.00元【易税】-廖奎-2026-10-13 09:47",
+    "applicant": "示例人员0117",
+    "project": "proj_a",
+    "amount_cents": 422997,
+    "business_date": "2026-10-13",
+    "completed_at": null,
+    "processing_status": "waiting_ncc_entry",
+    "process_type": "report",
+    "diff": 2422318,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 422997,
+    "hit": null,
+    "roleHit": false
+   },
+   {
+    "oa_id": 888,
+    "doc_no": "示例单号0170",
+    "title": "零星报销单-示例建工集团第二分公司-示例发电改造项目-6720.00元【易税】-示例人员A-2026-12-06 21:12",
+    "applicant": "示例人员A",
+    "project": "proj_a",
+    "amount_cents": 422265,
+    "business_date": "2026-12-06",
+    "completed_at": "2026-12-31 13:15:00",
+    "processing_status": "waiting_voucher",
+    "process_type": "report",
+    "diff": 2423518,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 422265,
+    "hit": null,
+    "roleHit": false
+   },
+   {
+    "oa_id": 882,
+    "doc_no": "示例单号0171",
+    "title": "零星报销单-示例建工集团第二分公司-示例发电改造项目-6138.00元【易税】-廖奎-2026-11-18 14:38",
+    "applicant": "示例人员0118",
+    "project": "proj_a",
+    "amount_cents": 386763,
+    "business_date": "2026-11-18",
+    "completed_at": "2026-12-30 16:08:00",
+    "processing_status": "waiting_ncc_entry",
+    "process_type": "report",
+    "diff": 2481718,
+    "rank": 2,
+    "vch_count": 0,
+    "doc_used_cents": 12345,
+    "doc_remain_cents": 386763,
+    "hit": null,
+    "roleHit": false
+   }
+  ]
+ },
+ "/api/vouchers/drafts/201": {
+  "id": 201,
+  "draftNo": "DR-NH-202701-001",
+  "book": "proj_a",
+  "fiscalYear": 2026,
+  "period": "2026-12",
+  "defaultProject": "【示例建工】示例发电改造项目",
+  "switches": [
+   {
+    "kind": "loan.under",
+    "label": "贷方切换为外埠存款"
+   },
+   {
+    "kind": "loan.ownerPay",
+    "label": "切换为甲方代付（贷应收账款-代付款）",
+    "needInput": false
+   }
+  ],
+  "voucherDate": "2026-12-30",
+  "summary": "付示例安装工程有限公司租赁费",
+  "attachment": 1,
+  "status": "draft",
+  "sourceType": "loan",
+  "templateVersion": "voucher-template-v1",
+  "templateSnapshot": {
+   "file": "loan.json",
+   "template": "loan",
+   "group": null,
+   "variant": null,
+   "label": "借款（项目借款凭单）"
+  },
+  "totalDebitCents": 9650345,
+  "totalCreditCents": 9650345,
+  "nccPkVoucher": "1001AS1000000080RN6O",
+  "nccNum": 76,
+  "nccVanishedAt": "2027-01-02 11:35:31",
+  "nccVanishNote": "12 期 76 号 2026-12-30 158000.00 元 付示例安装工程有限公司租赁费（NCC 已无此凭证，2027-01-02 11:35:31 同步发现）",
+  "writtenAt": "2027-01-02 11:34:05",
+  "writtenBy": "gateway",
+  "createdAt": "2027-01-02 11:33:13",
+  "updatedAt": "2027-01-02 11:35:31",
+  "oaIds": [
+   880
+  ],
+  "docs": [
+   {
+    "oaId": 880,
+    "docNo": "示例单号0172",
+    "title": "项目借款凭单-示例发电改造项目-材料等预付款-158000.00元【易税】--2026-12-28 16:18",
+    "applicant": "示例人员A",
+    "amountCents": 9650345,
+    "businessDate": "2026-12-28",
+    "status": "waiting_ncc_entry"
+   }
+  ],
+  "meta": {
+   "mode": "loan",
+   "group": null,
+   "ruleVersion": "voucher-v3.0",
+   "generatedAt": "2027-01-02 11:33:13",
+   "operator": "示例人员0119",
+   "docCount": 1,
+   "docs": [
+    {
+     "oaId": 880,
+     "docNo": "示例单号0173",
+     "applicant": "示例人员A",
+     "amountCents": 9650345,
+     "offsetCents": 12345,
+     "offsetSource": "none"
+    }
+   ],
+   "paySplit": {
+    "borrowCents": 12345,
+    "reserveCents": 12345
+   },
+   "warnings": [
+    {
+     "code": "period_by_today",
+     "message": "单据业务日期在 2026-12，制单日期 2027-01-02 落在 2027-01"
+    },
+    {
+     "code": "cashflow_auto",
+     "message": "凭证含货币资金科目，已按货币资金净额自动挂/补齐支付类现金流分析 1 行（合计＝货币资金净额）"
+    }
+   ],
+   "auxFilled": [],
+   "cashflow": {
+    "need": true,
+    "reason": "paid",
+    "cleared": 0,
+    "filled": 1
+   },
+   "editedAt": "2027-01-02 11:34:02",
+   "editedBy": "web",
+   "manual": true
+  },
+  "warnings": [
+   {
+    "code": "period_by_today",
+    "message": "单据业务日期在 2026-12，制单日期 2027-01-02 落在 2027-01"
+   },
+   {
+    "code": "cashflow_auto",
+    "message": "凭证含货币资金科目，已按货币资金净额自动挂/补齐支付类现金流分析 1 行（合计＝货币资金净额）"
+   }
+  ],
+  "lines": [
+   {
+    "no": 1,
+    "side": "debit",
+    "kind": "payable",
+    "subjectCode": "22020502",
+    "subjectName": "应付账款\\租赁费\\付款额",
+    "subjectShort": "付款额",
+    "subjectPath": "应付账款\\租赁费",
+    "subjectPk": "1001AS10000000803FAD",
+    "summary": "付示例安装工程有限公司租赁费",
+    "amountCents": 9650345,
+    "debitCents": 9650345,
+    "creditCents": 12345,
+    "aux": {
+     "counterparty": "示例安装工程有限公司"
+    },
+    "cf": "QAW",
+    "needTeam": false,
+    "needProject": false,
+    "auxRequired": [
+     "客商"
+    ],
+    "cfAmountCents": null,
+    "oaId": 880,
+    "invoiceIds": [],
+    "manual": true
+   },
+   {
+    "no": 2,
+    "side": "credit",
+    "kind": "fund",
+    "subjectCode": "100501",
+    "subjectName": "内部往来\\内行存款",
+    "subjectShort": "内行存款",
+    "subjectPath": "内部往来",
+    "subjectPk": "1001AS10000000803FHA",
+    "summary": "付示例安装工程有限公司租赁费",
+    "amountCents": 9650345,
+    "debitCents": 12345,
+    "creditCents": 9650345,
+    "aux": {
+     "counterparty": "示例建工集团第二分公司"
+    },
+    "cf": null,
+    "needTeam": false,
+    "needProject": false,
+    "auxRequired": [
+     "客商"
+    ],
+    "cfAmountCents": null,
+    "oaId": 880,
+    "invoiceIds": [],
+    "manual": true
+   }
+  ],
+  "validation": {
+   "ok": true,
+   "checks": [
+    {
+     "no": 1,
+     "code": "not_balanced",
+     "label": "借贷平衡",
+     "pass": true,
+     "detail": "借 158000.00 / 贷 158000.00"
+    },
+    {
+     "no": 2,
+     "code": "subject_not_in_book",
+     "label": "科目本地缓存可查",
+     "pass": true,
+     "detail": "全部可查"
+    },
+    {
+     "no": 3,
+     "code": "aux_missing",
+     "label": "辅助核算本地缓存可查",
+     "pass": true,
+     "skipped": false,
+     "detail": "全部可查"
+    },
+    {
+     "no": 4,
+     "code": "amount_tie",
+     "label": "金额与单据勾稽",
+     "pass": true,
+     "skipped": false,
+     "detail": "借 158000.00 vs 单据 158000.00，差 0.00"
+    },
+    {
+     "no": 5,
+     "code": "deduction_mismatch",
+     "label": "抵扣额一致",
+     "pass": false,
+     "skipped": true,
+     "detail": "无发票信息"
+    },
+    {
+     "no": 6,
+     "code": "period_open",
+     "label": "期间未结账",
+     "pass": false,
+     "skipped": true,
+     "detail": "写入时由 NCC 校验，离线不预判"
+    },
+    {
+     "no": 7,
+     "code": "draft_duplicate",
+     "label": "无重复草稿",
+     "pass": true,
+     "detail": "无"
+    },
+    {
+     "no": 8,
+     "code": "cf_needs_fund",
+     "label": "现金流与凭证匹配",
+     "pass": true,
+     "skipped": false,
+     "detail": "现金流净额与货币资金净额一致"
+    }
+   ],
+   "blockers": [],
+   "warnings": [
+    {
+     "code": "cashflow_auto",
+     "message": "凭证含货币资金科目，已按货币资金净额自动挂/补齐支付类现金流分析 1 行（合计＝货币资金净额）"
+    }
+   ],
+   "version": "voucher-draft-save-v3-local",
+   "at": "2027-01-02 11:34:02"
+  }
+ },
  "/api/v3/list/oa-docs": {
   "name": "oa-docs",
   "scope": {
@@ -19674,7 +22373,7 @@
   "items": [
    {
     "oaId": 891,
-    "docNo": "示例单号0121",
+    "docNo": "示例单号0174",
     "title": "开票申请表（经办人甲）-项目负责人-2026-12-31 16:44",
     "processType": "operator_a",
     "processLabel": "经办人甲",
@@ -19741,12 +22440,12 @@
    },
    {
     "oaId": 886,
-    "docNo": "示例单号0122",
-    "title": "【撤回-重新审批】-ERP-项目采购合同-示例发电改造项目-示例发电改造项目-主材-材料采购合同-评审-20261222-示例合作方0078-示例金额元-2026-12-22 21:19",
+    "docNo": "示例单号0175",
+    "title": "【撤回-重新审批】-ERP-项目采购合同-示例发电改造项目-示例发电改造项目-主材-材料采购合同-评审-20261222-示例合作方0082-示例金额元-2026-12-22 21:19",
     "processType": "review",
     "processLabel": "合同评审流程",
     "reportType": null,
-    "counterparty": "示例合作方0079",
+    "counterparty": "示例合作方0083",
     "flowKind": "document",
     "contractNo": "CLHT2026120029",
     "contractName": "示例发电改造项目-主材-材料采购合同-评审-20261222",
@@ -19804,11 +22503,11 @@
     "listFields": {},
     "listText": "",
     "listSummary": "合同评审流程 · CLHT2026120029 · 示例发电改造项目-主材-材料采购合同-评审-20261222 · 材料采购合同",
-    "cleanTitle": "ERP-项目采购合同-示例发电改造项目-示例发电改造项目-主材-材料采购合同-评审-20261222-示例合作方0080-示例金额元-2026-12-22 21:19"
+    "cleanTitle": "ERP-项目采购合同-示例发电改造项目-示例发电改造项目-主材-材料采购合同-评审-20261222-示例合作方0084-示例金额元-2026-12-22 21:19"
    },
    {
     "oaId": 885,
-    "docNo": "示例单号0123",
+    "docNo": "示例单号0176",
     "title": "ERP-劳务分包结算进度款申请单-金风竹溪100MW风电项目-未确认-开封示例客户建筑劳务分包有限公司-43176.00元-2026-12-28 09:26",
     "processType": "subcontract",
     "processLabel": "分包结算",
@@ -19828,7 +22527,7 @@
      "hideAmount": false,
      "hideBook": false
     },
-    "applicant": "示例人员0113",
+    "applicant": "示例人员0120",
     "department": null,
     "project": "proj_b",
     "flowSide": null,
@@ -19879,12 +22578,12 @@
    },
    {
     "oaId": 890,
-    "docNo": "示例单号0124",
+    "docNo": "示例单号0177",
     "title": "零星报销单-示例建工集团第二分公司-示例发电改造项目-163.50元【易税】-示例人员A-2026-12-02 19:22",
     "processType": "report",
     "processLabel": "报销流程",
     "reportType": "零星费用",
-    "counterparty": "示例合作方0081",
+    "counterparty": "示例合作方0085",
     "flowKind": "accounting",
     "contractNo": null,
     "contractName": null,
@@ -19950,7 +22649,7 @@
    },
    {
     "oaId": 888,
-    "docNo": "示例单号0125",
+    "docNo": "示例单号0178",
     "title": "零星报销单-示例建工集团第二分公司-示例发电改造项目-6720.00元【易税】-示例人员A-2026-12-06 21:12",
     "processType": "report",
     "processLabel": "报销流程",
@@ -20021,12 +22720,12 @@
    },
    {
     "oaId": 889,
-    "docNo": "示例单号0126",
+    "docNo": "示例单号0179",
     "title": "零星报销单-示例建工集团第二分公司-示例发电改造项目-690.00元【易税】-示例人员A-2026-12-06 21:18",
     "processType": "report",
     "processLabel": "报销流程",
     "reportType": "零星费用",
-    "counterparty": "示例合作方0082",
+    "counterparty": "示例合作方0086",
     "flowKind": "accounting",
     "contractNo": null,
     "contractName": null,
@@ -20092,12 +22791,12 @@
    },
    {
     "oaId": 887,
-    "docNo": "示例单号0127",
+    "docNo": "示例单号0180",
     "title": "零星报销单-示例建工集团第二分公司-示例发电改造项目-2500.17元【易税】-示例人员A-2026-12-14 15:34",
     "processType": "report",
     "processLabel": "报销流程",
     "reportType": "零星费用",
-    "counterparty": "示例合作方0083",
+    "counterparty": "示例合作方0087",
     "flowKind": "accounting",
     "contractNo": null,
     "contractName": null,
@@ -20163,12 +22862,12 @@
    },
    {
     "oaId": 881,
-    "docNo": "示例单号0128",
+    "docNo": "示例单号0181",
     "title": "零星报销单-示例建工集团第二分公司-示例发电改造项目-1453.00元【易税】-廖奎-2026-11-27 15:12",
     "processType": "report",
     "processLabel": "报销流程",
     "reportType": "零星费用",
-    "counterparty": "示例合作方0084",
+    "counterparty": "示例合作方0088",
     "flowKind": "accounting",
     "contractNo": null,
     "contractName": null,
@@ -20183,7 +22882,7 @@
      "hideAmount": false,
      "hideBook": false
     },
-    "applicant": "示例人员0114",
+    "applicant": "示例人员0121",
     "department": null,
     "project": "proj_a",
     "flowSide": null,
@@ -20226,7 +22925,7 @@
     "listFields": {
      "reportType": "零星费用",
      "reason": "借款费用，发票冲账",
-     "payee": "示例人员0115"
+     "payee": "示例人员0122"
     },
     "listText": "零星费用 借款费用，发票冲账 廖奎",
     "listSummary": "报销流程 · 零星费用 · 借款费用，发票冲账 · 廖奎",
@@ -20289,7 +22988,7 @@
     "rowId": 547,
     "key": "1:547",
     "docId": 1,
-    "docNo": "示例单号0129",
+    "docNo": "示例单号0182",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20302,7 +23001,7 @@
     "endDate": "2026-12-20",
     "interestCents": 7985022,
     "remark": "",
-    "applicant": "示例人员0116",
+    "applicant": "示例人员0123",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": null,
@@ -20317,7 +23016,7 @@
     "rowId": 548,
     "key": "1:548",
     "docId": 1,
-    "docNo": "示例单号0130",
+    "docNo": "示例单号0183",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20330,7 +23029,7 @@
     "endDate": "2026-12-20",
     "interestCents": 15897456,
     "remark": "",
-    "applicant": "示例人员0117",
+    "applicant": "示例人员0124",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": null,
@@ -20345,7 +23044,7 @@
     "rowId": 549,
     "key": "1:549",
     "docId": 1,
-    "docNo": "示例单号0131",
+    "docNo": "示例单号0184",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20358,7 +23057,7 @@
     "endDate": "2026-12-20",
     "interestCents": 1091189,
     "remark": "",
-    "applicant": "示例人员0118",
+    "applicant": "示例人员0125",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": null,
@@ -20373,7 +23072,7 @@
     "rowId": 550,
     "key": "1:550",
     "docId": 1,
-    "docNo": "示例单号0132",
+    "docNo": "示例单号0185",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20386,7 +23085,7 @@
     "endDate": "2026-12-20",
     "interestCents": 1297005,
     "remark": "",
-    "applicant": "示例人员0119",
+    "applicant": "示例人员0126",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": null,
@@ -20401,7 +23100,7 @@
     "rowId": 551,
     "key": "1:551",
     "docId": 1,
-    "docNo": "示例单号0133",
+    "docNo": "示例单号0186",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20414,7 +23113,7 @@
     "endDate": "2026-12-20",
     "interestCents": 6057445,
     "remark": "",
-    "applicant": "示例人员0120",
+    "applicant": "示例人员0127",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": null,
@@ -20429,7 +23128,7 @@
     "rowId": 552,
     "key": "1:552",
     "docId": 1,
-    "docNo": "示例单号0134",
+    "docNo": "示例单号0187",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20442,7 +23141,7 @@
     "endDate": "2026-12-20",
     "interestCents": 927345,
     "remark": "26-10-31已归还借款90万",
-    "applicant": "示例人员0121",
+    "applicant": "示例人员0128",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": null,
@@ -20457,7 +23156,7 @@
     "rowId": 553,
     "key": "1:553",
     "docId": 1,
-    "docNo": "示例单号0135",
+    "docNo": "示例单号0188",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20470,7 +23169,7 @@
     "endDate": "2026-12-20",
     "interestCents": 2452345,
     "remark": "",
-    "applicant": "示例人员0122",
+    "applicant": "示例人员0129",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": null,
@@ -20485,7 +23184,7 @@
     "rowId": 554,
     "key": "1:554",
     "docId": 1,
-    "docNo": "示例单号0136",
+    "docNo": "示例单号0189",
     "title": "项目借款计息表-2026-12-21 00:00-619052.99-贾梦媛",
     "date": "2026-12-21",
     "docCode": null,
@@ -20498,7 +23197,7 @@
     "endDate": "2026-12-20",
     "interestCents": 429178,
     "remark": "",
-    "applicant": "示例人员0123",
+    "applicant": "示例人员0130",
     "oaStatus": "待审",
     "completedAt": null,
     "draftId": 174,
@@ -20570,10 +23269,10 @@
   "pages": 3,
   "items": [
    {
-    "docNo": "示例单号0137",
-    "fdId": "OAID0167",
+    "docNo": "示例单号0190",
+    "fdId": "OAID0179",
     "title": "【差旅平台】差旅申请单-示例建工集团第二分公司-二分质量技术部【易税】-刘爱红-2026-11-12",
-    "applicant": "示例人员0124",
+    "applicant": "示例人员0131",
     "endTime": "2026-11-25 09:20",
     "mydoc": "approved",
     "processType": "报销流程",
@@ -20591,10 +23290,10 @@
     "_grp": "needing"
    },
    {
-    "docNo": "示例单号0138",
-    "fdId": "OAID0168",
+    "docNo": "示例单号0191",
+    "fdId": "OAID0180",
     "title": "【差旅平台】差旅申请单-示例建工集团第二分公司-二分公司机关(示例建工工程）【易税】-刘爱红-2026-10-29",
-    "applicant": "示例人员0125",
+    "applicant": "示例人员0132",
     "endTime": "2026-11-02 15:51",
     "mydoc": "approved",
     "processType": "报销流程",
@@ -20612,10 +23311,10 @@
     "_grp": "needing"
    },
    {
-    "docNo": "示例单号0139",
-    "fdId": "OAID0169",
+    "docNo": "示例单号0192",
+    "fdId": "OAID0181",
     "title": "【差旅平台】差旅申请单-示例建工集团第二分公司-示例建工集团第二分公司(机关)【易税】-祝贞国-2026-09-15",
-    "applicant": "示例人员0126",
+    "applicant": "示例人员0133",
     "endTime": "2026-09-22 14:39",
     "mydoc": "approved",
     "processType": "报销流程",
@@ -20633,10 +23332,10 @@
     "_grp": "needing"
    },
    {
-    "docNo": "示例单号0140",
-    "fdId": "OAID0170",
+    "docNo": "示例单号0193",
+    "fdId": "OAID0182",
     "title": "【差旅平台】差旅申请单-示例建工集团第二分公司-示例建工集团第二分公司(项目)【易税】-朱攀振-2026-07-05",
-    "applicant": "示例人员0127",
+    "applicant": "示例人员0134",
     "endTime": "2026-07-07 14:19",
     "mydoc": "send",
     "processType": "报销流程",
@@ -20654,8 +23353,8 @@
     "_grp": "needing"
    },
    {
-    "docNo": "示例单号0141",
-    "fdId": "OAID0171",
+    "docNo": "示例单号0194",
+    "fdId": "OAID0183",
     "title": "【差旅平台】差旅申请单-示例电力建设有限公司-示例光伏项目2GW光伏项目【易税】-示例人员B-2026-07-03",
     "applicant": "示例人员B",
     "endTime": "2026-07-07 11:44",
@@ -20675,8 +23374,8 @@
     "_grp": "needing"
    },
    {
-    "docNo": "示例单号0142",
-    "fdId": "OAID0172",
+    "docNo": "示例单号0195",
+    "fdId": "OAID0184",
     "title": "【差旅平台】差旅申请单-示例电力建设有限公司-示例光伏项目2GW光伏项目【易税】-示例人员B-2026-07-02",
     "applicant": "示例人员B",
     "endTime": "2026-07-07 11:44",
@@ -20696,10 +23395,10 @@
     "_grp": "needing"
    },
    {
-    "docNo": "示例单号0143",
-    "fdId": "OAID0173",
+    "docNo": "示例单号0196",
+    "fdId": "OAID0185",
     "title": "【差旅平台】差旅申请单-示例电力建设有限公司-行政管理部(二分)【易税】-王新华-2026-06-22",
-    "applicant": "示例人员0128",
+    "applicant": "示例人员0135",
     "endTime": "2026-07-02 11:12",
     "mydoc": "send",
     "processType": "报销流程",
@@ -20717,10 +23416,10 @@
     "_grp": "needing"
    },
    {
-    "docNo": "示例单号0144",
-    "fdId": "OAID0174",
+    "docNo": "示例单号0197",
+    "fdId": "OAID0186",
     "title": "【差旅平台】差旅申请单-示例电力建设有限公司-行政管理部(二分)【易税】-王新华-2026-06-05",
-    "applicant": "示例人员0129",
+    "applicant": "示例人员0136",
     "endTime": "2026-06-15 09:13",
     "mydoc": "send",
     "processType": "报销流程",
@@ -20788,14 +23487,14 @@
     "periodTo": "2026-12-31",
     "payDate": "2026-12-30",
     "issueDate": "2026-12-30",
-    "certNo": "ID0063",
-    "voucherNo": "ID0064",
+    "certNo": "ID0068",
+    "voucherNo": "ID0069",
     "taxpayerName": "示例建工集团有限公司",
     "taxAuthority": "国家税务总局松岭县税务局",
     "totalCents": 1718864,
     "rows": [
      {
-      "voucherNo": "ID0065",
+      "voucherNo": "ID0070",
       "taxName": "城市维护建设税",
       "itemName": "县城、镇",
       "periodFrom": "2026-12-01",
@@ -20811,7 +23510,7 @@
       }
      },
      {
-      "voucherNo": "ID0066",
+      "voucherNo": "ID0071",
       "taxName": "地方教育附加",
       "itemName": "增值税地方教育附加",
       "periodFrom": "2026-12-01",
@@ -20827,7 +23526,7 @@
       }
      },
      {
-      "voucherNo": "ID0067",
+      "voucherNo": "ID0072",
       "taxName": "教育费附加",
       "itemName": "增值税教育费附加",
       "periodFrom": "2026-12-01",
@@ -20843,7 +23542,7 @@
       }
      },
      {
-      "voucherNo": "ID0068",
+      "voucherNo": "ID0073",
       "taxName": "增值税",
       "itemName": "建筑服务",
       "periodFrom": "2026-12-01",
@@ -20883,14 +23582,14 @@
     "periodTo": "2026-12-31",
     "payDate": "2026-12-30",
     "issueDate": "2026-12-30",
-    "certNo": "ID0069",
-    "voucherNo": "ID0070",
+    "certNo": "ID0074",
+    "voucherNo": "ID0075",
     "taxpayerName": "示例建工集团有限公司",
     "taxAuthority": "国家税务总局松岭县税务局",
     "totalCents": 194091,
     "rows": [
      {
-      "voucherNo": "ID0071",
+      "voucherNo": "ID0076",
       "taxName": "企业所得税",
       "itemName": "应纳税所得额",
       "periodFrom": "2026-12-01",
@@ -20927,14 +23626,14 @@
     "periodTo": "2026-11-30",
     "payDate": "2026-11-27",
     "issueDate": "2026-11-27",
-    "certNo": "ID0072",
-    "voucherNo": "ID0073",
+    "certNo": "ID0077",
+    "voucherNo": "ID0078",
     "taxpayerName": "示例建工集团有限公司",
     "taxAuthority": "国家税务总局松岭县税务局",
     "totalCents": 2079853,
     "rows": [
      {
-      "voucherNo": "ID0074",
+      "voucherNo": "ID0079",
       "taxName": "增值税",
       "itemName": "建筑服务",
       "periodFrom": "2026-11-01",
@@ -20971,14 +23670,14 @@
     "periodTo": "2026-11-27",
     "payDate": "2026-11-27",
     "issueDate": "2026-11-27",
-    "certNo": "ID0075",
-    "voucherNo": "ID0076",
+    "certNo": "ID0080",
+    "voucherNo": "ID0081",
     "taxpayerName": "示例建工集团有限公司",
     "taxAuthority": "国家税务总局松岭县税务局",
     "totalCents": 264875,
     "rows": [
      {
-      "voucherNo": "ID0077",
+      "voucherNo": "ID0082",
       "taxName": "企业所得税",
       "itemName": "应纳税所得额",
       "periodFrom": "2026-11-01",
@@ -21015,14 +23714,14 @@
     "periodTo": "2026-11-30",
     "payDate": "2026-12-01",
     "issueDate": "2026-12-01",
-    "certNo": "ID0078",
-    "voucherNo": "ID0079",
+    "certNo": "ID0083",
+    "voucherNo": "ID0084",
     "taxpayerName": "示例建工集团有限公司",
     "taxAuthority": "国家税务总局松岭县税务局",
     "totalCents": 219095,
     "rows": [
      {
-      "voucherNo": "ID0080",
+      "voucherNo": "ID0085",
       "taxName": "城市维护建设税",
       "itemName": "县城、镇",
       "periodFrom": "2026-11-01",
@@ -21038,7 +23737,7 @@
       }
      },
      {
-      "voucherNo": "ID0081",
+      "voucherNo": "ID0086",
       "taxName": "地方教育附加",
       "itemName": "增值税地方教育附加",
       "periodFrom": "2026-11-01",
@@ -21054,7 +23753,7 @@
       }
      },
      {
-      "voucherNo": "ID0082",
+      "voucherNo": "ID0087",
       "taxName": "教育费附加",
       "itemName": "增值税教育费附加",
       "periodFrom": "2026-11-01",
@@ -21095,14 +23794,14 @@
     "periodTo": "2026-10-31",
     "payDate": "2026-10-29",
     "issueDate": "2026-10-29",
-    "certNo": "ID0083",
-    "voucherNo": "ID0084",
+    "certNo": "ID0088",
+    "voucherNo": "ID0089",
     "taxpayerName": "示例建工集团有限公司",
     "taxAuthority": "国家税务总局松岭县税务局",
     "totalCents": 1137382,
     "rows": [
      {
-      "voucherNo": "ID0085",
+      "voucherNo": "ID0090",
       "taxName": "城市维护建设税",
       "itemName": "县城、镇",
       "periodFrom": "2026-10-01",
@@ -21118,7 +23817,7 @@
       }
      },
      {
-      "voucherNo": "ID0086",
+      "voucherNo": "ID0091",
       "taxName": "地方教育附加",
       "itemName": "增值税地方教育附加",
       "periodFrom": "2026-10-01",
@@ -21134,7 +23833,7 @@
       }
      },
      {
-      "voucherNo": "ID0087",
+      "voucherNo": "ID0092",
       "taxName": "教育费附加",
       "itemName": "增值税教育费附加",
       "periodFrom": "2026-10-01",
@@ -21150,7 +23849,7 @@
       }
      },
      {
-      "voucherNo": "ID0088",
+      "voucherNo": "ID0093",
       "taxName": "增值税",
       "itemName": "建筑服务",
       "periodFrom": "2026-10-01",
@@ -21218,9 +23917,9 @@
    {
     "id": 1113,
     "invoice_code": null,
-    "invoice_no": "ID0089",
+    "invoice_no": "ID0094",
     "invoice_date": "2026-12-29",
-    "seller_name": "示例合作方0085",
+    "seller_name": "示例合作方0089",
     "invoice_type": "32",
     "amount_cents": 1945018,
     "tax_cents": 31671,
@@ -21266,9 +23965,9 @@
    {
     "id": 1109,
     "invoice_code": null,
-    "invoice_no": "ID0090",
+    "invoice_no": "ID0095",
     "invoice_date": "2026-12-26",
-    "seller_name": "示例合作方0086",
+    "seller_name": "示例合作方0090",
     "invoice_type": "31",
     "amount_cents": 25603,
     "tax_cents": 14068,
@@ -21314,9 +24013,9 @@
    {
     "id": 1110,
     "invoice_code": null,
-    "invoice_no": "ID0091",
+    "invoice_no": "ID0096",
     "invoice_date": "2026-12-25",
-    "seller_name": "示例合作方0087",
+    "seller_name": "示例合作方0091",
     "invoice_type": "32",
     "amount_cents": 172996,
     "tax_cents": 33229,
@@ -21362,9 +24061,9 @@
    {
     "id": 1108,
     "invoice_code": null,
-    "invoice_no": "ID0092",
+    "invoice_no": "ID0097",
     "invoice_date": "2026-12-25",
-    "seller_name": "示例合作方0088",
+    "seller_name": "示例合作方0092",
     "invoice_type": "31",
     "amount_cents": 137961,
     "tax_cents": 28675,
@@ -21410,9 +24109,9 @@
    {
     "id": 1071,
     "invoice_code": null,
-    "invoice_no": "ID0093",
+    "invoice_no": "ID0098",
     "invoice_date": "2026-12-24",
-    "seller_name": "示例合作方0089阜阳车务段",
+    "seller_name": "示例合作方0093阜阳车务段",
     "invoice_type": "51",
     "amount_cents": 34394,
     "tax_cents": 14329,
@@ -21458,9 +24157,9 @@
    {
     "id": 1070,
     "invoice_code": null,
-    "invoice_no": "ID0094",
+    "invoice_no": "ID0099",
     "invoice_date": "2026-12-24",
-    "seller_name": "示例合作方0090",
+    "seller_name": "示例合作方0094",
     "invoice_type": "51",
     "amount_cents": 24712,
     "tax_cents": 13458,
@@ -21506,9 +24205,9 @@
    {
     "id": 1069,
     "invoice_code": null,
-    "invoice_no": "ID0095",
+    "invoice_no": "ID0100",
     "invoice_date": "2026-12-24",
-    "seller_name": "示例合作方0091徐州站",
+    "seller_name": "示例合作方0095徐州站",
     "invoice_type": "51",
     "amount_cents": 22306,
     "tax_cents": 13241,
@@ -21554,9 +24253,9 @@
    {
     "id": 1068,
     "invoice_code": null,
-    "invoice_no": "ID0096",
+    "invoice_no": "ID0101",
     "invoice_date": "2026-12-24",
-    "seller_name": "示例合作方0092宁波车务段",
+    "seller_name": "示例合作方0096宁波车务段",
     "invoice_type": "51",
     "amount_cents": 35010,
     "tax_cents": 14384,
@@ -21643,7 +24342,7 @@
     "company": "梅园新岭农林光互补光伏项目",
     "project": "proj_c",
     "voucherNo": "2025年12月11#",
-    "invoiceNo": "ID0097",
+    "invoiceNo": "ID0102",
     "invoiceDate": "2025-11-17",
     "certifyDate": null,
     "sellerName": "示例人员车票",
@@ -21662,7 +24361,7 @@
     "company": "梅园新岭农林光互补光伏项目",
     "project": "proj_c",
     "voucherNo": "2025年12月11#",
-    "invoiceNo": "ID0098",
+    "invoiceNo": "ID0103",
     "invoiceDate": "2025-11-17",
     "certifyDate": null,
     "sellerName": "示例人员车票",
@@ -21700,10 +24399,10 @@
     "company": "梅园新岭农林光互补光伏项目",
     "project": "proj_c",
     "voucherNo": "2026年12月6#",
-    "invoiceNo": "ID0099",
+    "invoiceNo": "ID0104",
     "invoiceDate": "2026-03-13",
     "certifyDate": null,
-    "sellerName": "示例合作方0093",
+    "sellerName": "示例合作方0097",
     "rate": "3%",
     "amountCents": 14645,
     "taxCents": 12413,
@@ -21719,10 +24418,10 @@
     "company": "梅园新岭农林光互补光伏项目",
     "project": "proj_c",
     "voucherNo": "2026年12月6#",
-    "invoiceNo": "ID0100",
+    "invoiceNo": "ID0105",
     "invoiceDate": "2026-03-13",
     "certifyDate": null,
-    "sellerName": "示例合作方0094",
+    "sellerName": "示例合作方0098",
     "rate": "3%",
     "amountCents": 13692,
     "taxCents": 12385,
@@ -21738,10 +24437,10 @@
     "company": "梅园新岭农林光互补光伏项目",
     "project": "proj_c",
     "voucherNo": "2026年12月6#",
-    "invoiceNo": "ID0101",
+    "invoiceNo": "ID0106",
     "invoiceDate": "2026-03-13",
     "certifyDate": null,
-    "sellerName": "示例合作方0095",
+    "sellerName": "示例合作方0099",
     "rate": "9%",
     "amountCents": 13632,
     "taxCents": 12460,
@@ -21757,10 +24456,10 @@
     "company": "梅园新岭农林光互补光伏项目",
     "project": "proj_c",
     "voucherNo": "2026年12月6#",
-    "invoiceNo": "ID0102",
+    "invoiceNo": "ID0107",
     "invoiceDate": "2026-03-13",
     "certifyDate": null,
-    "sellerName": "示例合作方0096",
+    "sellerName": "示例合作方0100",
     "rate": "3%",
     "amountCents": 21085,
     "taxCents": 12607,
@@ -21776,10 +24475,10 @@
     "company": "梅园新岭农林光互补光伏项目",
     "project": "proj_c",
     "voucherNo": "2026年12月6#",
-    "invoiceNo": "ID0103",
+    "invoiceNo": "ID0108",
     "invoiceDate": "2026-03-13",
     "certifyDate": null,
-    "sellerName": "示例合作方0097",
+    "sellerName": "示例合作方0101",
     "rate": "3%",
     "amountCents": 17020,
     "taxCents": 12485,
@@ -21847,7 +24546,7 @@
     "id": 1208,
     "invoiceId": 960,
     "sourceInvoiceId": null,
-    "invoiceNo": "ID0104",
+    "invoiceNo": "ID0109",
     "invoiceDate": "2026-11-16",
     "sellerName": "空",
     "invoiceType": "T0",
@@ -21867,7 +24566,7 @@
     "id": 1209,
     "invoiceId": 961,
     "sourceInvoiceId": null,
-    "invoiceNo": "ID0105",
+    "invoiceNo": "ID0110",
     "invoiceDate": "2026-11-16",
     "sellerName": "空",
     "invoiceType": "T0",
@@ -21887,7 +24586,7 @@
     "id": 1210,
     "invoiceId": 962,
     "sourceInvoiceId": null,
-    "invoiceNo": "ID0106",
+    "invoiceNo": "ID0111",
     "invoiceDate": "2026-11-16",
     "sellerName": "空",
     "invoiceType": "T0",
@@ -21907,7 +24606,7 @@
     "id": 1211,
     "invoiceId": 963,
     "sourceInvoiceId": null,
-    "invoiceNo": "ID0107",
+    "invoiceNo": "ID0112",
     "invoiceDate": "2026-11-16",
     "sellerName": "空",
     "invoiceType": "T0",
@@ -21927,7 +24626,7 @@
     "id": 1212,
     "invoiceId": 964,
     "sourceInvoiceId": null,
-    "invoiceNo": "ID0108",
+    "invoiceNo": "ID0113",
     "invoiceDate": "2026-11-16",
     "sellerName": "空",
     "invoiceType": "T0",
@@ -21947,7 +24646,7 @@
     "id": 1213,
     "invoiceId": 965,
     "sourceInvoiceId": null,
-    "invoiceNo": "ID0109",
+    "invoiceNo": "ID0114",
     "invoiceDate": "2026-11-16",
     "sellerName": "空",
     "invoiceType": "T0",
@@ -21967,7 +24666,7 @@
     "id": 1214,
     "invoiceId": 966,
     "sourceInvoiceId": null,
-    "invoiceNo": "ID0110",
+    "invoiceNo": "ID0115",
     "invoiceDate": "2026-11-16",
     "sellerName": "空",
     "invoiceType": "T0",
@@ -22052,8 +24751,8 @@
   "items": [
    {
     "id": 639,
-    "invoice_no": "ID0111",
-    "invoice_code": "ID0112",
+    "invoice_no": "ID0116",
+    "invoice_code": "ID0117",
     "invoice_date": "2025-11-17",
     "seller_name": "空",
     "invoice_type": "88",
@@ -22063,14 +24762,14 @@
     "deduction_status": "missing",
     "collection_status": "collected",
     "oa_id": 641,
-    "doc_no": "示例单号0145",
+    "doc_no": "示例单号0198",
     "project": "proj_c",
     "processing_status": "waiting_writeback"
    },
    {
     "id": 640,
-    "invoice_no": "ID0113",
-    "invoice_code": "ID0114",
+    "invoice_no": "ID0118",
+    "invoice_code": "ID0119",
     "invoice_date": "2025-11-17",
     "seller_name": "空",
     "invoice_type": "88",
@@ -22080,14 +24779,14 @@
     "deduction_status": "missing",
     "collection_status": "collected",
     "oa_id": 641,
-    "doc_no": "示例单号0146",
+    "doc_no": "示例单号0199",
     "project": "proj_c",
     "processing_status": "waiting_writeback"
    },
    {
     "id": 641,
     "invoice_no": ":ID0002",
-    "invoice_code": "ID0115",
+    "invoice_code": "ID0120",
     "invoice_date": "2025-11-17",
     "seller_name": "空",
     "invoice_type": "88",
@@ -22097,7 +24796,7 @@
     "deduction_status": "missing",
     "collection_status": "collected",
     "oa_id": 641,
-    "doc_no": "示例单号0147",
+    "doc_no": "示例单号0200",
     "project": "proj_c",
     "processing_status": "waiting_writeback"
    }
@@ -22140,7 +24839,7 @@
   "items": [
    {
     "oaId": 891,
-    "docNo": "示例单号0148",
+    "docNo": "示例单号0201",
     "project": "proj_a",
     "processType": "operator_a",
     "amountCents": 1382008,
@@ -22271,7 +24970,7 @@
    },
    {
     "oaId": 886,
-    "docNo": "示例单号0149",
+    "docNo": "示例单号0202",
     "project": "proj_a",
     "processType": "review",
     "amountCents": 3670572,
@@ -22402,7 +25101,7 @@
    },
    {
     "oaId": 885,
-    "docNo": "示例单号0150",
+    "docNo": "示例单号0203",
     "project": "proj_b",
     "processType": "subcontract",
     "amountCents": 2646081,
@@ -22533,7 +25232,7 @@
    },
    {
     "oaId": 890,
-    "docNo": "示例单号0151",
+    "docNo": "示例单号0204",
     "project": "proj_a",
     "processType": "report",
     "amountCents": 22318,
@@ -22661,7 +25360,7 @@
    },
    {
     "oaId": 888,
-    "docNo": "示例单号0152",
+    "docNo": "示例单号0205",
     "project": "proj_a",
     "processType": "report",
     "amountCents": 422265,
@@ -22789,7 +25488,7 @@
    },
    {
     "oaId": 889,
-    "docNo": "示例单号0153",
+    "docNo": "示例单号0206",
     "project": "proj_a",
     "processType": "report",
     "amountCents": 54435,
@@ -22917,7 +25616,7 @@
    },
    {
     "oaId": 887,
-    "docNo": "示例单号0154",
+    "docNo": "示例单号0207",
     "project": "proj_a",
     "processType": "report",
     "amountCents": 164855,
@@ -23045,7 +25744,7 @@
    },
    {
     "oaId": 881,
-    "docNo": "示例单号0155",
+    "docNo": "示例单号0208",
     "project": "proj_a",
     "processType": "report",
     "amountCents": 100978,
@@ -23267,7 +25966,7 @@
     "purpose": "备用金借款",
     "payee": "项目负责人",
     "status": "saved",
-    "oaFdId": "OAID0175",
+    "oaFdId": "OAID0187",
     "oaDocNo": null,
     "oaId": null,
     "linkedAt": null,
@@ -23285,10 +25984,10 @@
   "remark": "松岭项目工程款",
   "date": "2027-01-02",
   "accounts": {
-   "fromBank": "示例合作方0098营业部",
-   "fromAcct": "ID0116",
+   "fromBank": "示例合作方0102营业部",
+   "fromAcct": "ID0121",
    "toBank": "上海浦东发展银行股份有限公司示例市高新开发区支行",
-   "toAcct": "ID0117"
+   "toAcct": "ID0122"
   },
   "purpose": "往来款",
   "defaultRatio": 1.5,
@@ -23298,7 +25997,7 @@
   },
   "source": {
    "docId": 825,
-   "docNo": "示例单号0156",
+   "docNo": "示例单号0209",
    "docDate": "2026-12-18",
    "book": "proj_a",
    "sameBook": true,
@@ -23326,7 +26025,7 @@
     "transferText": "示例金额",
     "remark": "松岭项目工程款",
     "status": "saved",
-    "oaFdId": "OAID0176",
+    "oaFdId": "OAID0188",
     "oaDocNo": null,
     "error": null,
     "createdAt": "2026-12-18 16:12:23",
@@ -23347,7 +26046,7 @@
     "transferText": "98.50",
     "remark": "松岭项目工程款",
     "status": "saved",
-    "oaFdId": "OAID0177",
+    "oaFdId": "OAID0189",
     "oaDocNo": null,
     "error": null,
     "createdAt": "2026-12-18 16:03:04",
@@ -23375,6 +26074,318 @@
     "finishedAt": "2026-12-18 16:02:41"
    }
   ]
+ },
+ "/api/v3/oa-operator_a/context": {
+  "book": "proj_a",
+  "bookLabel": "松岭",
+  "docs": [
+   {
+    "id": 869,
+    "docNo": "示例单号0210",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-2822.00元【非易税】-示例人员A-2026-12-19 13:53",
+    "date": "2026-12-19",
+    "amountCents": 184487,
+    "amountText": "示例金额",
+    "purpose": "购买雨鞋、口罩、安全绳费用",
+    "project": "proj_a",
+    "fdId": "OAID0190",
+    "issuedDocNo": "OA 草稿（未编号）",
+    "initiated": true,
+    "cache": {
+     "rows": 3,
+     "invoiceCount": 1,
+     "totalWithTax": 2822,
+     "fetchedAt": "2026-12-31 16:16:16",
+     "docAmountMatches": true
+    }
+   },
+   {
+    "id": 731,
+    "docNo": "示例单号0211",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-12147.00元【非易税】-示例人员A-2026-11-09 15:35",
+    "date": "2026-11-09",
+    "amountCents": 753312,
+    "amountText": "示例金额",
+    "purpose": "制作标识标牌费用",
+    "project": "proj_a",
+    "fdId": "OAID0191",
+    "issuedDocNo": "OA 草稿（未编号）",
+    "initiated": true,
+    "cache": {
+     "rows": 1,
+     "invoiceCount": 1,
+     "totalWithTax": 12147,
+     "fetchedAt": "2026-12-31 16:16:22",
+     "docAmountMatches": true
+    }
+   },
+   {
+    "id": 553,
+    "docNo": "示例单号0212",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-16570.00元【非易税】-示例人员A-2026-11-06 11:40",
+    "date": "2026-11-06",
+    "amountCents": 1023115,
+    "amountText": "示例金额",
+    "purpose": "购买防坠器、安全绳、灭火器、防火安全网等费用",
+    "project": "proj_a",
+    "fdId": "OAID0192",
+    "issuedDocNo": "示例单号0213",
+    "initiated": true,
+    "cache": null
+   },
+   {
+    "id": 28,
+    "docNo": "示例单号0214",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-10492.50元【非易税】-示例人员A-2026-10-21 20:15",
+    "date": "2026-10-21",
+    "amountCents": 652387,
+    "amountText": "示例金额",
+    "purpose": "购买安全带、防坠器、安全绳、工作服、接火盆、防火毯等费用",
+    "project": "proj_a",
+    "fdId": "OAID0193",
+    "issuedDocNo": "示例单号0215",
+    "initiated": true,
+    "cache": null
+   },
+   {
+    "id": 134,
+    "docNo": "示例单号0216",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-19994.60元【非易税】-示例人员A-2026-09-09 15:08",
+    "date": "2026-09-09",
+    "amountCents": 1232015,
+    "amountText": "示例金额",
+    "purpose": "制作标识标牌费用",
+    "project": "proj_a",
+    "fdId": "OAID0194",
+    "issuedDocNo": "示例单号0217",
+    "initiated": true,
+    "cache": null
+   },
+   {
+    "id": 156,
+    "docNo": "示例单号0218",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-2735.00元【非易税】-示例人员A-2026-09-03 20:56",
+    "date": "2026-09-03",
+    "amountCents": 179180,
+    "amountText": "示例金额",
+    "purpose": "购买围栏柱、安全带、沙袋、警示带、防坠网、安全网等费用",
+    "project": "proj_a",
+    "fdId": "OAID0195",
+    "issuedDocNo": "示例单号0219",
+    "initiated": true,
+    "cache": null
+   },
+   {
+    "id": 289,
+    "docNo": "示例单号0220",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-5794.50元【非易税】-示例人员A-2026-07-27 16:34",
+    "date": "2026-07-27",
+    "amountCents": 365809,
+    "amountText": "示例金额",
+    "purpose": "购买安全围栏、防毒口罩、耳塞、N95口罩、防火布等费用",
+    "project": "proj_a",
+    "fdId": "OAID0196",
+    "issuedDocNo": "示例单号0221",
+    "initiated": true,
+    "cache": null
+   },
+   {
+    "id": 341,
+    "docNo": "示例单号0222",
+    "title": "零星报销单（安措费）-示例科技有限公司-示例发电改造项目-10159.00元【非易税】-示例人员A-2026-07-15 21:34",
+    "date": "2026-07-15",
+    "amountCents": 632044,
+    "amountText": "示例金额",
+    "purpose": "购买格栅围挡、气体检测仪、血压仪、酒精测试仪、药箱等费用",
+    "project": "proj_a",
+    "fdId": "OAID0197",
+    "issuedDocNo": "示例单号0223",
+    "initiated": true,
+    "cache": null
+   }
+  ],
+  "records": [
+   {
+    "id": 3,
+    "book": "proj_a",
+    "docIds": [
+     869,
+     731
+    ],
+    "docNos": [
+     "示例单号0224",
+     "示例单号0225"
+    ],
+    "docCount": 2,
+    "rowCount": 4,
+    "sourceTotalCents": 925454,
+    "amountCents": 1382008,
+    "netCents": 1224436,
+    "taxCents": 169916,
+    "sourceTotalText": "示例金额",
+    "amountText": "示例金额",
+    "netText": "示例金额",
+    "taxText": "示例金额",
+    "status": "failed",
+    "oaFdId": null,
+    "oaDocNo": null,
+    "error": "点了暂存但没有拿到单据 fdId（页面仍停在新增页，未保存成功）。已填内容仍留在打开的标签页里，可人工核对后处理",
+    "createdAt": "2026-12-31 16:44:16",
+    "finishedAt": "2026-12-31 16:44:50"
+   },
+   {
+    "id": 2,
+    "book": "proj_a",
+    "docIds": [
+     869,
+     731
+    ],
+    "docNos": [
+     "示例单号0226",
+     "示例单号0227"
+    ],
+    "docCount": 2,
+    "rowCount": 4,
+    "sourceTotalCents": 925454,
+    "amountCents": 1382008,
+    "netCents": 1224436,
+    "taxCents": 169916,
+    "sourceTotalText": "示例金额",
+    "amountText": "示例金额",
+    "netText": "示例金额",
+    "taxText": "示例金额",
+    "status": "saved",
+    "oaFdId": "OAID0198",
+    "oaDocNo": null,
+    "error": null,
+    "createdAt": "2026-12-31 16:28:14",
+    "finishedAt": "2026-12-31 16:31:40"
+   },
+   {
+    "id": 1,
+    "book": "proj_a",
+    "docIds": [
+     869,
+     731
+    ],
+    "docNos": [
+     "示例单号0228",
+     "示例单号0229"
+    ],
+    "docCount": 2,
+    "rowCount": 4,
+    "sourceTotalCents": 925454,
+    "amountCents": 1382008,
+    "netCents": 1224436,
+    "taxCents": 169916,
+    "sourceTotalText": "示例金额",
+    "amountText": "示例金额",
+    "netText": "示例金额",
+    "taxText": "示例金额",
+    "status": "failed",
+    "oaFdId": null,
+    "oaDocNo": null,
+    "error": "点了暂存但没有拿到单据 fdId（页面仍停在新增页，未保存成功）。已填内容仍留在打开的标签页里，可人工核对后处理",
+    "createdAt": "2026-12-31 16:23:44",
+    "finishedAt": "2026-12-31 16:28:14"
+   }
+  ],
+  "issued": [
+   {
+    "key": "doc:891",
+    "docNo": "示例单号0230",
+    "displayNo": "示例单号0231",
+    "date": "2026-12-31",
+    "amountCents": 1382008,
+    "amountText": "示例金额",
+    "sourceDocNos": [],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0199"
+   },
+   {
+    "key": "rec:2",
+    "docNo": "",
+    "displayNo": "OA 草稿（未编号）",
+    "date": "2026-12-31",
+    "amountCents": 1382008,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0232",
+     "示例单号0233"
+    ],
+    "statusText": "草稿未提交",
+    "from": "record",
+    "fdId": "OAID0200"
+   },
+   {
+    "key": "doc:844",
+    "docNo": "示例单号0234",
+    "displayNo": "示例单号0235",
+    "date": "2026-11-10",
+    "amountCents": 2488563,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0236",
+     "示例单号0237"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0201"
+   },
+   {
+    "key": "doc:74",
+    "docNo": "示例单号0238",
+    "displayNo": "示例单号0239",
+    "date": "2026-10-08",
+    "amountCents": 2092103,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0240",
+     "示例单号0241"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0202"
+   },
+   {
+    "key": "doc:212",
+    "docNo": "示例单号0242",
+    "displayNo": "示例单号0243",
+    "date": "2026-08-21",
+    "amountCents": 1472090,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0244",
+     "示例单号0245"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0203"
+   },
+   {
+    "key": "doc:342",
+    "docNo": "示例单号0246",
+    "displayNo": "示例单号0247",
+    "date": "2026-07-16",
+    "amountCents": 5207672,
+    "amountText": "示例金额",
+    "sourceDocNos": [
+     "示例单号0248",
+     "示例单号0249",
+     "示例单号0250",
+     "示例单号0251"
+    ],
+    "statusText": "结束",
+    "from": "local",
+    "fdId": "OAID0204"
+   }
+  ],
+  "rate": {
+   "upliftRate": 1.5,
+   "taxRate": 0.13,
+   "taxRateText": "13%"
+  }
  },
  "/api/v3/closing-grid": {
   "book": "proj_a",
