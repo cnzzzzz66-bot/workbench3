@@ -1121,14 +1121,14 @@ section.wb-kvg__grp[data-key="外部写"] .wb-kvt__v { color: var(--wb-warn); fo
 
 /* ---------- 财务看板 v2：一屏多卡（12 列栅格） ----------
    2026-12-08 重构：原来 4 个页签各一张表，一屏只用到 1/4；改为 11 张卡一屏铺满。
-   行高均分视口（grid-auto-rows:minmax(0,1fr)），明细行数由组件按屏高裁剪，
+   行高均分余量，空间不足时在看板内滚动，给标题、金额和明细预留高度。
    完整清单走卡内浮层（.wb-bmask/.wb-bmodal），不跳页、不挤压栅格。
    颜色只引用主题变量，不写死色值。 */
 .wb-board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, 1fr);
-  grid-auto-rows: minmax(0, 1fr); gap: 8px; padding-bottom: 12px; overflow: hidden; }
+  grid-auto-rows: minmax(176px, 1fr); gap: 10px; padding-bottom: 12px; overflow: auto; }
 .wb-board__empty { padding: 48px 0; }
 .wb-bcard { background: var(--wb-paper); border: 1px solid var(--wb-line); border-radius: var(--wb-radius);
-  padding: 9px 10px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+  padding: 10px 12px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .wb-bcard.s3 { grid-column: span 3; }
 .wb-bcard.s4 { grid-column: span 4; }
 .wb-bcard.s6 { grid-column: span 6; }
@@ -1137,15 +1137,14 @@ section.wb-kvg__grp[data-key="外部写"] .wb-kvt__v { color: var(--wb-warn); fo
 .wb-bcard h3 { font-size: var(--wb-font-sm); margin: 0; font-weight: 600; color: var(--wb-ink2); white-space: nowrap; }
 .wb-bcard__tag { font-family: var(--wb-mono); font-size: 10px; color: var(--wb-mute); background: var(--wb-line2);
   border-radius: 3px; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wb-bcard__acts { margin-left: auto; display: flex; gap: 4px; flex: none; opacity: .55; }
-.wb-bcard:hover .wb-bcard__acts { opacity: 1; }
-.wb-bcard__acts button { border: 0; background: transparent; color: var(--wb-mute); cursor: pointer; font-size: var(--wb-font-xs); padding: 1px 3px; }
-.wb-bcard__acts button:hover { color: var(--wb-acc); }
+.wb-bcard__acts { margin-left: auto; display: flex; gap: 4px; flex: none; }
+.wb-bcard__acts button { border: 0; background: transparent; color: var(--wb-acc); cursor: pointer; font-size: var(--wb-font-xs); padding: 3px 5px; border-radius: var(--wb-radius); }
+.wb-bcard__acts button:hover, .wb-bcard__acts button:focus-visible { background: var(--wb-line2); }
 .wb-bcard__val { font-family: var(--wb-mono); font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -.5px;
   margin: 2px 0 0; white-space: nowrap; flex: none; color: var(--wb-ink); }
 .wb-bcard__val small { font-family: var(--wb-sans); font-size: var(--wb-font-xs); font-weight: 400; color: var(--wb-mute); margin-left: 3px; letter-spacing: 0; }
-.wb-bcard__sub { font-size: var(--wb-font-xs); color: var(--wb-mute); display: flex; gap: 9px; margin: 1px 0 4px;
-  white-space: nowrap; overflow: hidden; flex: none; }
+.wb-bcard__sub { font-size: var(--wb-font-xs); color: var(--wb-mute); display: flex; flex-wrap: wrap; gap: 2px 9px; margin: 3px 0 5px;
+  white-space: nowrap; flex: none; }
 .wb-bcard__sub b { font-family: var(--wb-mono); font-weight: 400; color: var(--wb-ink2); }
 .wb-bcard__sub [data-tone="warn"] { color: var(--wb-warn); }
 .wb-brows { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
@@ -1209,13 +1208,13 @@ section.wb-kvg__grp[data-key="外部写"] .wb-kvt__v { color: var(--wb-warn); fo
 .wb-brow__bar[data-pct="100"] i, .wb-bprog[data-pct="100"] i { width: 100%; }
 .wb-bcard__val--sm { font-size: 17px; }
 
-@media (max-width: 1440px) {
-  .wb-board { grid-template-columns: repeat(6, 1fr); }
-  .wb-bcard.s3, .wb-bcard.s4 { grid-column: span 3; }
-  .wb-bcard.s6, .wb-bcard.s8 { grid-column: span 6; }
+@media (max-width: 1280px) {
+  .wb-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wb-bcard.s3, .wb-bcard.s4, .wb-bcard.s8 { grid-column: span 1; }
+  .wb-bcard.s6 { grid-column: span 2; }
 }
-@media (max-width: 1080px) {
-  .wb-board { grid-template-columns: 1fr; grid-auto-rows: auto; overflow: auto; }
+@media (max-width: 880px) {
+  .wb-board { grid-template-columns: minmax(0, 1fr); }
   .wb-bcard.s3, .wb-bcard.s4, .wb-bcard.s6, .wb-bcard.s8 { grid-column: span 1; }
 }
 
