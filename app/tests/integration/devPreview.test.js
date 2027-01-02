@@ -8,14 +8,19 @@ const path = require('node:path');
 const { handle, start } = require('../../tools/dev_preview');
 
 // 直接调用请求处理器。测试不监听端口，也不发网络请求。
-function request(url, method = 'GET', headers = {}) {
-  const req = { method, url, socket: { localPort: 8899 }, headers: { host: '127.0.0.1:8899', ...headers } };
+function request(url, method = 'GET', headers = {}, body) {
+  const req = new EventEmitter();
+  Object.assign(req, { method, url, socket: { localPort: 8899 }, headers: { host: '127.0.0.1:8899', ...headers } });
   const out = {};
-  handle(req, {
+  const done = handle(req, {
     writeHead(status, responseHeaders) { out.status = status; out.headers = responseHeaders; },
-    end(body) { out.body = body; },
+    end(value) { out.body = value; },
   });
-  return out;
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    if (body !== undefined) req.emit('data', Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)));
+    req.emit('end');
+  }
+  return done && typeof done.then === 'function' ? done.then(() => out) : out;
 }
 
 test('仅绑定 IPv4 回环，默认使用 8899，拒绝无效参数并报告端口冲突', async t => {
@@ -43,7 +48,7 @@ test('主页标明演示，入口、运行时、路由与本地字体均在允�
   const page = request('/');
   assert.equal(page.status, 200);
   assert.equal(request('/index.html?check').body, page.body);
-  assert.match(page.body, /本地只读演示/);
+  assert.match(page.body, /本地演示/);
   assert.match(page.body, /name="wb3-token" content=""/);
   assert.match(page.headers['Content-Security-Policy'], /connect-src 'self'/);
   assert.equal(request('/src/main.js', 'HEAD').body, undefined);
@@ -59,12 +64,22 @@ test('主页标明演示，入口、运行时、路由与本地字体均在允�
   }
 });
 
-test('只读接口按白名单响应，禁止业务写、跨源读取、路径越界和符号链接跳转', t => {
-  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
-    const out = request('/api/sync/daily', method);
-    assert.equal(out.status, 405);
-    assert.equal(out.headers.Allow, 'GET, HEAD');
+test('读接口按白名单响应，写/同步/提交由本地模拟器应答，仍禁止跨源、越界与符号链接', async t => {
+  const options = request('/api/sync/daily', 'OPTIONS');
+  assert.equal(options.status, 405);
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const out = await request('/api/sync/daily', method, {}, { apply: true });
+    assert.equal(out.status, 200, method);
+    assert.equal(JSON.parse(out.body).ok, true);
   }
+  const daily = JSON.parse((await request('/api/sync/daily', 'POST', {}, { sources: ['yishui'] })).body);
+  assert.deepEqual(daily.data.sources, ['yishui']);
+  assert.equal(daily.data.results.yishui.ok, true);
+  const submit = JSON.parse((await request('/api/v3/gateway/submit', 'POST', {}, { key: 'vouchers.writeDraft', ids: ['201'] })).body);
+  assert.equal(submit.data.submitted[0].ok, true);
+  assert.equal(submit.data.blockers.length, 0);
+  assert.equal((await request('/api/sync/daily', 'POST', {}, '{bad json')).status, 400);
+  assert.equal((await request('/package.json', 'POST', {}, {})).status, 404);
   assert.equal(request('/api/health', 'GET', { host: 'other.local:8899' }).status, 403);
   assert.equal(request('/api/health', 'GET', { origin: 'https://example.invalid' }).status, 403);
   for (const url of ['/api/sync/daily', '/api/v3/gateway/submit', '/package.json', '/config/app.json',
@@ -84,7 +99,8 @@ test('真实前端使用离线响应完成启动，启用只读保护并能加�
   const { boot, app, writeInfo } = await import('../../frontend/src/stores/app.js');
   const requests = [];
   configure({ token: '', fetchImpl: async (url, opts) => {
-    const res = request(url, opts.method);
+    let res = request(url, opts.method, {}, opts && opts.body ? opts.body : undefined);
+    if (res && typeof res.then === 'function') res = await res;
     requests.push([url, res.status]);
     return { ok: res.status === 200, status: res.status, json: async () => JSON.parse(res.body) };
   } });
@@ -95,10 +111,12 @@ test('真实前端使用离线响应完成启动，启用只读保护并能加�
   assert.equal(app.bootError, null);
   assert.equal(app.health.preview, true);
   assert.ok(app.book);
-  assert.equal(writeInfo.value.readOnly, true);
+  assert.equal(writeInfo.value.readOnly, false);
   assert.ok(Array.isArray((await api.v3.dailyBrief()).actions));
   assert.equal((await api.v3.todoBoard()).columns.length, 3);
   assert.ok((await api.v3.list('todos')).total >= 0);
   assert.deepEqual(requests.filter(([, status]) => status !== 200), []);
-  await assert.rejects(api.v3.gatewayOutbox(), e => e.kind === 'not_ready');
+  assert.ok(Array.isArray((await api.v3.gatewayOutbox()).items));
+  const submitted = await api.v3.gatewaySubmit('vouchers.writeDraft', ['201']);
+  assert.equal(submitted.submitted[0].ok, true);
 });

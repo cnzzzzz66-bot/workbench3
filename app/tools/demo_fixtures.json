@@ -1448,17 +1448,17 @@
   ]
  },
  "/api/v3/daily-brief": {
-  "generatedAt": "2027-01-02T13:56:22.163Z",
+  "generatedAt": "2027-01-02T14:03:17.349Z",
   "freshness": {
    "latestAt": "2027-01-02 16:00:15",
-   "hoursAgo": 5.9,
+   "hoursAgo": 6.1,
    "stale": false,
    "staleThresholdHours": 24,
    "bySource": [
     {
      "source": "oa",
      "at": "2027-01-02 16:00:15",
-     "hoursAgo": 5.9,
+     "hoursAgo": 6.1,
      "health": "ok",
      "healthText": "",
      "reasons": []
@@ -1466,7 +1466,7 @@
     {
      "source": "ncc",
      "at": "2027-01-02 11:35:31",
-     "hoursAgo": 10.3,
+     "hoursAgo": 10.5,
      "health": "ok",
      "healthText": "",
      "reasons": []
@@ -1474,7 +1474,7 @@
     {
      "source": "yishui",
      "at": "2027-01-02 10:28:44",
-     "hoursAgo": 11.5,
+     "hoursAgo": 11.6,
      "health": "ok",
      "healthText": "",
      "reasons": []
@@ -1482,6 +1482,13 @@
    ]
   },
   "todayRuns": [
+   {
+    "jobKey": "ncc_session_keepalive",
+    "trigger": "schedule",
+    "status": "skipped",
+    "startedAt": "2027-01-02 22:00:25",
+    "finishedAt": "2027-01-02 22:00:25"
+   },
    {
     "jobKey": "ncc_session_keepalive",
     "trigger": "schedule",
@@ -1530,13 +1537,6 @@
     "status": "skipped",
     "startedAt": "2027-01-02 18:30:21",
     "finishedAt": "2027-01-02 18:30:21"
-   },
-   {
-    "jobKey": "ncc_session_keepalive",
-    "trigger": "schedule",
-    "status": "ok",
-    "startedAt": "2027-01-02 16:30:01",
-    "finishedAt": "2027-01-02 16:30:02"
    }
   ],
   "actions": [
@@ -1850,7 +1850,7 @@
     ]
    }
   ],
-  "builtAt": "2027-01-02T13:44:06.668Z",
+  "builtAt": "2027-01-02T14:01:58.840Z",
   "docTotal": 809
  },
  "/api/v3/list/todos": {
@@ -2634,7 +2634,7 @@
     "source": "reason"
    }
   ],
-  "builtAt": "2027-01-02T13:56:22.250Z"
+  "builtAt": "2027-01-02T14:03:17.476Z"
  },
  "/api/finance/board": {
   "book": "proj_a",
@@ -4105,7 +4105,7 @@
    "notThisYear": 906,
    "outOfPool": 121
   },
-  "generatedAt": "2027-01-02 21:56:22",
+  "generatedAt": "2027-01-02 22:03:17",
   "fetchedAt": "2026-11-25 06:28:38"
  },
  "/api/invoices": {
@@ -7283,7 +7283,7 @@
   ]
  },
  "/api/transfer/docs": {
-  "generatedAt": "2027-01-02 21:56:22",
+  "generatedAt": "2027-01-02 22:03:18",
   "since": "2026-09-01",
   "counts": {
    "docs": 29,
@@ -14383,7 +14383,7 @@
  "/api/reimb/todo": {
   "version": "oa-todo-reimb-v1",
   "fetchedAt": "2026-11-13T08:35:51.012Z",
-  "ageMinutes": 72321,
+  "ageMinutes": 72327,
   "stale": true,
   "neverFetched": false,
   "keyword": "报销",
@@ -15569,15 +15569,15 @@
     "cron": "*/30 * * * *",
     "enabled": true,
     "note": "NCC 会话守护：每 30 分钟检查会话年龄，≥6h（8h 过期前）自动调 ops/ncc-session.refresh 重借；Chrome/NCC 不在线时 skipped 不弹窗（2026-12-16）",
-    "lastRunAt": "2027-01-02 21:30:24",
+    "lastRunAt": "2027-01-02 22:00:25",
     "lastStatus": "skipped",
     "lastRun": {
-     "id": 2279,
+     "id": 2280,
      "status": "skipped",
-     "startedAt": "2027-01-02 21:30:24",
-     "finishedAt": "2027-01-02 21:30:24"
+     "startedAt": "2027-01-02 22:00:25",
+     "finishedAt": "2027-01-02 22:00:25"
     },
-    "runCount": 542
+    "runCount": 543
    },
    {
     "key": "self_heal",
@@ -15642,14 +15642,14 @@
     },
     "nccSession": {
      "exists": true,
-     "ageMin": 326,
+     "ageMin": 333,
      "stale": false
     }
    }
   ]
  },
  "/api/v3/sources/health": {
-  "checkedAt": "2027-01-02T13:56:23.198Z",
+  "checkedAt": "2027-01-02T14:03:18.431Z",
   "allOk": true,
   "items": [
    {
@@ -15701,7 +15701,7 @@
     },
     "nccSession": {
      "exists": true,
-     "ageMin": 326,
+     "ageMin": 333,
      "stale": false
     }
    }
@@ -15961,7 +15961,7 @@
   "ok": true,
   "checked": 809,
   "db": "live.db",
-  "generatedAt": "2027-01-02 21:56:23",
+  "generatedAt": "2027-01-02 22:03:18",
   "driftCount": 0,
   "counts": {
    "status": 0,
@@ -17411,10 +17411,10 @@
    "subcontract",
    "transfer"
   ],
-  "uptimeSec": 19043,
-  "memoryMB": 127,
+  "uptimeSec": 19458,
+  "memoryMB": 111,
   "nodeVersion": "v22.22.2",
-  "builtAt": "2027-01-02T13:56:23.404Z",
+  "builtAt": "2027-01-02T14:03:18.558Z",
   "readOnly": true,
   "network": null,
   "networkNote": "不探测外部网络（仅返回本地状态）",
@@ -17613,7 +17613,7 @@
   "session": {
    "exists": true,
    "ts": 1798878601956,
-   "ageMin": 326,
+   "ageMin": 333,
    "stale": false,
    "tab": "http://ncc.example.internal:8088/nccloud/resources/workbench/public/common/main/index.html#/",
    "path": "<本地路径>",
@@ -17777,7 +17777,7 @@
   },
   "truncated": false,
   "total": 9,
-  "scannedAt": "2027-01-02 13:56:23",
+  "scannedAt": "2027-01-02 14:03:18",
   "readOnly": true
  },
  "/api/settings/rulelog": {
@@ -18929,7 +18929,7 @@
   "otherProjectDocs": 1
  },
  "/api/v3/ncc-seq/summary": {
-  "checkedAt": "2027-01-02T13:56:23.600Z",
+  "checkedAt": "2027-01-02T14:03:18.783Z",
   "items": [
    {
     "book": "proj_a",
@@ -20543,7 +20543,7 @@
     ]
    }
   ],
-  "builtAt": "2027-01-02T13:44:06.668Z"
+  "builtAt": "2027-01-02T14:01:58.840Z"
  },
  "/api/workbench/summary": {
   "project": null,
@@ -20684,7 +20684,7 @@
    "lastAt": "2027-01-02 16:00:15",
    "failedRuns": 34
   },
-  "builtAt": "2027-01-02T13:56:23.824Z",
+  "builtAt": "2027-01-02T14:03:19.017Z",
   "statusSource": "现算（不落库）"
  },
  "/api/meta/calibers": {
@@ -21081,7 +21081,7 @@
   "blockers": [],
   "exceptions": [],
   "rawExceptions": [],
-  "builtAt": "2027-01-02T13:44:06.668Z"
+  "builtAt": "2027-01-02T14:01:58.840Z"
  },
  "/api/oa/docs/891/timeline": {
   "oaId": 891,
@@ -21404,7 +21404,7 @@
     "impact": null
    }
   ],
-  "generatedAt": "2027-01-02T13:56:23.885Z"
+  "generatedAt": "2027-01-02T14:03:19.122Z"
  },
  "/api/workbench/docs/891": {
   "oa": {
@@ -26387,6 +26387,1059 @@
    "taxRateText": "13%"
   }
  },
+ "/api/v3/gateway/actions": {
+  "banner": "仅预览·未发送",
+  "ownerHint": "本次只预览，不会发送任何请求",
+  "live": false,
+  "externalWrite": {
+   "enabled": true,
+   "mode": "live",
+   "owner": "示例人员0137",
+   "note": "写操作已开启：提交后会真正写入 NCC / 易税 / OA"
+  },
+  "throttle": {
+   "yishuiWriteIntervalMs": 4000,
+   "yishuiStepIntervalMs": 4000,
+   "yishuiBookkeepIntervalMs": 200,
+   "yishuiDeductionIntervalMs": 200,
+   "yishuiAcceptIntervalMs": 200,
+   "ocrTimeoutMs": 60000
+  },
+  "actions": [
+   {
+    "target": "ncc",
+    "action": "voucher.insert",
+    "label": "NCC 凭证写入（insert.do）",
+    "multiStep": false,
+    "danger": false,
+    "throttle": "none",
+    "verify": "写前按 期间+摘要+借方合计 回查 NCC（有则阻断）；写后按返回 pk 回读，逐字段核对 期间/凭证号/借贷合计/摘要/分录方向/金额（整数分）/科目 PK"
+   },
+   {
+    "target": "ncc",
+    "action": "voucher.delete",
+    "label": "NCC 凭证删除（高危：后续凭证重排）",
+    "multiStep": false,
+    "danger": true,
+    "throttle": "none",
+    "verify": "写前按 pk 回读并核对借方合计/摘要/凭证号（不一致阻断）；写后按 pk 回读应不存在"
+   },
+   {
+    "target": "yishui",
+    "action": "bookKeep",
+    "label": "易税提交/回写（bookKeep：期间+凭证号+费用类型）",
+    "multiStep": false,
+    "danger": false,
+    "throttle": "bookkeep",
+    "verify": "写前回读明细行（认证/已是目标值则不写）；写后回读 operateStatus∈10/15/20 且 期间/凭证号/费用类型 与报文一致"
+   },
+   {
+    "target": "yishui",
+    "action": "accept",
+    "label": "易税验收（acceptance/accept：10 已提交待验收 → 15 已验收待认证）",
+    "multiStep": false,
+    "danger": false,
+    "throttle": "accept",
+    "verify": "写前回读（已是 15 不写、非 10 不写、无期间/号不写）；写后最多回读 3 次（间隔 2s），operateStatus=15 即通过"
+   },
+   {
+    "target": "yishui",
+    "action": "collect",
+    "label": "易税采集到项目（collect）",
+    "multiStep": false,
+    "danger": false,
+    "throttle": "write",
+    "verify": "写前已采集不重复写。写后最多回读 3 次，按易税状态配置的 collected 集合判断"
+   },
+   {
+    "target": "yishui",
+    "action": "deduction",
+    "label": "易税计算抵扣额（invoice4submit/deduction）",
+    "multiStep": false,
+    "danger": false,
+    "throttle": "deduction",
+    "verify": "写前回读（已有抵扣额不写；已提交阻断）；写后回读 deductionCents 非空且 = 税额（勾选认证）或 0（不抵扣）"
+   },
+   {
+    "target": "yishui",
+    "action": "upload",
+    "label": "易税上传入池（OCR 识别 + 保存）",
+    "multiStep": false,
+    "danger": false,
+    "throttle": "write",
+    "verify": "写前按文件哈希/票号回查池（已在池不传）；写后回查池中存在"
+   },
+   {
+    "target": "yishui",
+    "action": "cancelSubmit",
+    "label": "易税取消提交（10→05，清空费用类型/期间/号/抵扣额）",
+    "multiStep": false,
+    "danger": false,
+    "throttle": "write",
+    "verify": "写前回读（15 阻断、未提交不写，并存快照）；写后回读 operateStatus 不在 10/15/20"
+   }
+  ]
+ },
+ "/api/v3/gateway/outbox": {
+  "total": 100,
+  "byStatus": [
+   {
+    "mode": "live",
+    "status": "compensated",
+    "n": 37
+   },
+   {
+    "mode": "live",
+    "status": "failed",
+    "n": 21
+   },
+   {
+    "mode": "live",
+    "status": "rejected",
+    "n": 13
+   },
+   {
+    "mode": "live",
+    "status": "verified",
+    "n": 806
+   }
+  ],
+  "items": [
+   {
+    "id": 877,
+    "target": "ncc",
+    "action": "voucher.insert",
+    "object_type": "voucher_draft",
+    "object_id": "DR-NH-202701-001",
+    "mode": "live",
+    "status": "verified",
+    "reason": null,
+    "request_hash": "fb0a18c76e39b0782e9a17c660c71c429cb7862908c95f79cff08c47b3305e9e",
+    "created_at": "2027-01-02 11:34:04",
+    "updated_at": "2027-01-02 11:34:05"
+   },
+   {
+    "id": 876,
+    "target": "ncc",
+    "action": "voucher.insert",
+    "object_type": "voucher_draft",
+    "object_id": "DR-NH-202612-079",
+    "mode": "live",
+    "status": "verified",
+    "reason": null,
+    "request_hash": "d3bef0441f16662bcc31270c8eaed545d992d5dd0ef738dbf56a5457bf1d0e9a",
+    "created_at": "2026-12-31 15:48:32",
+    "updated_at": "2026-12-31 15:48:32"
+   },
+   {
+    "id": 875,
+    "target": "yishui",
+    "action": "deduction",
+    "object_type": "yishui_line",
+    "object_id": "222231",
+    "mode": "live",
+    "status": "verified",
+    "reason": null,
+    "request_hash": "4d75583bc13cb7a5d49251a59c5dee11e1032b3623076e601d0968085526d285",
+    "created_at": "2026-12-31 15:39:07",
+    "updated_at": "2026-12-31 15:39:07"
+   },
+   {
+    "id": 874,
+    "target": "yishui",
+    "action": "deduction",
+    "object_type": "yishui_line",
+    "object_id": "222231",
+    "mode": "live",
+    "status": "failed",
+    "reason": "外部系统拒绝：ID0123该发票类型不允许不勾选",
+    "request_hash": "db6fd4d3251590c91b128132ea07d4e643c3c41da1963995df5616dbafa5f12d",
+    "created_at": "2026-12-31 15:34:17",
+    "updated_at": "2026-12-31 15:34:17"
+   },
+   {
+    "id": 873,
+    "target": "yishui",
+    "action": "collect",
+    "object_type": "yishui_line",
+    "object_id": "222231",
+    "mode": "live",
+    "status": "verified",
+    "reason": "写前回读：已采集（05），不重复采集",
+    "request_hash": "c3a7b29d70c30bc29ae6f7222bc7b03317cae500189d9d14acf1a7e374121b42",
+    "created_at": "2026-12-31 15:34:17",
+    "updated_at": "2026-12-31 15:34:17"
+   },
+   {
+    "id": 872,
+    "target": "yishui",
+    "action": "deduction",
+    "object_type": "yishui_line",
+    "object_id": "222558",
+    "mode": "live",
+    "status": "verified",
+    "reason": "写前回读：易税已有抵扣额 347.43",
+    "request_hash": "b3ed8a45ae9e683b3d6149fe625903a1614305938a049fc64616767af364be71",
+    "created_at": "2026-12-31 10:16:41",
+    "updated_at": "2026-12-31 10:16:41"
+   },
+   {
+    "id": 871,
+    "target": "yishui",
+    "action": "collect",
+    "object_type": "yishui_line",
+    "object_id": "222558",
+    "mode": "live",
+    "status": "verified",
+    "reason": "写前回读：已采集（05），不重复采集",
+    "request_hash": "a9ee01e4dba98b5d0e741d7cdcc8258d7f894914f55a4786702451dfed21a881",
+    "created_at": "2026-12-31 10:16:41",
+    "updated_at": "2026-12-31 10:16:41"
+   },
+   {
+    "id": 870,
+    "target": "yishui",
+    "action": "deduction",
+    "object_type": "yishui_line",
+    "object_id": "225433",
+    "mode": "live",
+    "status": "verified",
+    "reason": null,
+    "request_hash": "8fcddfb9471529ac025720fb6c63bf4ad888a1ff195f60be312b109d320cad88",
+    "created_at": "2026-12-31 09:40:34",
+    "updated_at": "2026-12-31 09:40:35"
+   }
+  ]
+ },
+ "/api/v3/gateway/dangling": {
+  "checkedAt": "2027-01-02T14:03:21.249Z",
+  "staleAfterMinutes": 2,
+  "count": 0,
+  "pendingCount": 0,
+  "items": []
+ },
+ "/api/v3/gateway/preview": {
+  "banner": "仅预览·未发送",
+  "ownerHint": "本次只预览，不会发送任何请求",
+  "sent": false,
+  "live": false,
+  "key": "vouchers.writeDraft",
+  "ids": [
+   "201"
+  ],
+  "local": false,
+  "note": null,
+  "blockers": [],
+  "target": null,
+  "summary": {
+   "total": 1,
+   "ready": 1,
+   "blocked": 0,
+   "noop": 0
+  },
+  "items": [
+   {
+    "label": "DR-NH-202701-001 付示例安装工程有限公司租赁费",
+    "target": "ncc",
+    "action": "voucher.insert",
+    "status": "ready",
+    "noop": false,
+    "note": null,
+    "blockers": [],
+    "warnings": [],
+    "local": {
+     "status": "draft",
+     "nccPk": "1001AS1000000080RN6O",
+     "nccNum": 76
+    },
+    "subject": null,
+    "preview": {
+     "target": "ncc",
+     "action": "voucher.insert",
+     "label": "NCC 凭证写入（insert.do）",
+     "danger": false,
+     "multiStep": false,
+     "objectType": "voucher_draft",
+     "objectId": "DR-NH-202701-001",
+     "requestHash": "fb0a18c76e39b0782e9a17c660c71c429cb7862908c95f79cff08c47b3305e9e",
+     "request": {
+      "method": "POST",
+      "path": "/nccloud/gl/voucher/insert.do",
+      "busiaction": "<NCC会话:busiactionSave>",
+      "body": {
+       "showUnit": false,
+       "details": null,
+       "voucherkind": {
+        "value": ""
+       },
+       "pk_accountingbook": {
+        "display": "【示例建工】示例发电改造项目-基准账簿",
+        "value": "ID0021"
+       },
+       "pk_org": {
+        "value": "ID0008"
+       },
+       "pk_org_v": {
+        "value": "ID0007"
+       },
+       "adjustperiod": {
+        "display": "",
+        "value": ""
+       },
+       "prepareddate": {
+        "value": "2026-12-30 16:00:00",
+        "showDrag": false,
+        "actived": false
+       },
+       "period": {
+        "display": "2026-12",
+        "value": "12"
+       },
+       "pk_vouchertype": {
+        "value": "ID0015",
+        "display": "记账凭证"
+       },
+       "num": {
+        "display": "",
+        "value": "0"
+       },
+       "attachment": {
+        "display": "",
+        "value": "1"
+       },
+       "pk_exratetype2": "<NCC会话:exratetype2>",
+       "quantityflag": {
+        "value": false
+       },
+       "isdifflag": {
+        "value": false
+       },
+       "adjustflag": {
+        "value": false
+       },
+       "freevalue1": {},
+       "freevalue2": {},
+       "freevalue3": {},
+       "freevalue4": {},
+       "pk_prepared": {
+        "display": "<NCC会话:user.name>",
+        "value": "<NCC会话:user.pk>"
+       },
+       "pk_casher": {},
+       "pk_checked": {},
+       "pk_manager": {},
+       "creator": {
+        "display": "<NCC会话:user.name>",
+        "value": "<NCC会话:user.pk>"
+       },
+       "creationtime": {
+        "value": "2026-12-30 16:00:00"
+       },
+       "modifier": {},
+       "modifiedtime": {},
+       "pk_system": {
+        "display": "总账",
+        "value": "GL"
+       },
+       "signdate": {},
+       "signflag": {
+        "value": false
+       },
+       "checkeddate": {},
+       "tallydate": {},
+       "totaldebit": {
+        "value": "158000.00"
+       },
+       "totalcredit": {
+        "value": "158000.00"
+       },
+       "explanation": {
+        "value": "付示例安装工程有限公司租赁费"
+       },
+       "totaldebitgroup": {
+        "value": "158000.00"
+       },
+       "totalcreditgroup": {
+        "value": "158000.00"
+       },
+       "totaldebitglobal": {
+        "value": "158000.00"
+       },
+       "totalcreditglobal": {
+        "value": "158000.00"
+       },
+       "remark": {},
+       "hasCashflowModified": {
+        "value": true
+       },
+       "paraInfo": "<NCC会话:parainfo.json>",
+       "detailindex": {
+        "value": "2"
+       },
+       "autoParallel": {
+        "value": "N"
+       },
+       "oldnum": "1",
+       "free10": "VOUCHERNEWADD",
+       "mdetails": [
+        {
+         "excrate2": "1.00",
+         "excrate3": "0.00000000",
+         "excrate4": "0.00000000",
+         "explanation": "付示例安装工程有限公司租赁费",
+         "direction": "D",
+         "detailindex": "1",
+         "pk_unit": "ID0008",
+         "pk_unit_v": "ID0007",
+         "pk_accasoa": "1001AS10000000803FAD",
+         "accsubjname": "应付账款\\租赁费\\付款额",
+         "pk_currtype": "<NCC会话:currtype>",
+         "amount": "158000.00",
+         "verifydate": "2026-12-30 16:00:00",
+         "groupmode": true,
+         "globalmode": true,
+         "roundtype": "4",
+         "orgroundtype": "4",
+         "priceroundtype": "4",
+         "orgcurrtype": "<NCC会话:currtype>",
+         "groupcurrtype": "<NCC会话:currtype>",
+         "globalcurrtype": "<NCC会话:currtype>",
+         "maxconverr": "0.10000000",
+         "busidate": "2026-12-30 16:00:00",
+         "pk_accountingbook": "ID0021",
+         "prepareddate": "2026-12-30 16:00:00",
+         "detailIndex": "1",
+         "currinfo": "<NCC会话:currtype>",
+         "localdebitamount": "158000.00",
+         "localcreditamount": "0.00",
+         "ass": [
+          {
+           "m_classid": "8c6510dd-3b8a-4cfc-a5c5-323d53c6006f",
+           "m_pk_checktype": "ID0017",
+           "m_checktypecode": "0004",
+           "m_checktypename": "客商",
+           "m_pk_checkvalue": "1001AS1000000080EOUE",
+           "m_checkvaluecode": "GYS202609011",
+           "m_checkvaluename": "示例安装工程有限公司"
+          }
+         ],
+         "accsubjcashtype": "0",
+         "cashtype": "2026-12-30",
+         "cashflow": [
+          {
+           "pk_innercorp": {
+            "display": "",
+            "value": "",
+            "scale": "0"
+           },
+           "pk_cashflow_main": {
+            "display": "购买商品、接受劳务支付的现金",
+            "value": "ID0012",
+            "scale": "0"
+           },
+           "occamount": {
+            "display": "158000.00",
+            "value": "158000",
+            "scale": "2"
+           },
+           "globalcreditamount": {
+            "display": "0",
+            "value": "0",
+            "scale": "2"
+           },
+           "localcreditamount": {
+            "display": "0",
+            "value": "0",
+            "scale": "2"
+           },
+           "pk_currtype": {
+            "display": "人民币",
+            "value": "<NCC会话:currtype>",
+            "scale": "0"
+           },
+           "direct": {
+            "display": "借",
+            "value": "借",
+            "scale": "0"
+           },
+           "pk_unit": {
+            "display": "",
+            "value": "ID0008",
+            "scale": "0"
+           },
+           "localdebitamount": {
+            "display": "158000.00",
+            "value": "158000",
+            "scale": "2"
+           },
+           "globaldebitamount": {
+            "display": "0",
+            "value": "0",
+            "scale": "2"
+           },
+           "debitamount": {
+            "display": "158000.00",
+            "value": "158000",
+            "scale": "2"
+           },
+           "groupdebitamount": {
+            "display": "0",
+            "value": "0",
+            "scale": "2"
+           },
+           "pk_cashflow_ass": {
+            "display": "",
+            "value": "",
+            "scale": "0"
+           },
+           "localamount": {
+            "display": "158000.00",
+            "value": "158000",
+            "scale": "2"
+           },
+           "pk_liabilitycenter": {
+            "display": "",
+            "value": "",
+            "scale": "0"
+           },
+           "groupamount": {
+            "display": "",
+            "value": "0",
+            "scale": "2"
+           },
+           "globalamount": {
+            "display": "",
+            "value": "0",
+            "scale": "2"
+           },
+           "groupcreditamount": {
+            "display": "0",
+            "value": "0",
+            "scale": "2"
+           },
+           "detailindex": {
+            "value": "1"
+           },
+           "pk_accasoa": {
+            "display": "应付账款\\租赁费\\付款额",
+            "value": "1001AS10000000803FAD",
+            "scale": "0"
+           },
+           "creditamount": {
+            "display": "0",
+            "value": "0",
+            "scale": "2"
+           },
+           "detailno": {
+            "value": "1"
+           }
+          }
+         ]
+        },
+        {
+         "excrate2": "1.00",
+         "excrate3": "0.00000000",
+         "excrate4": "0.00000000",
+         "explanation": "付示例安装工程有限公司租赁费",
+         "direction": "C",
+         "detailindex": "2",
+         "pk_unit": "ID0008",
+         "pk_unit_v": "ID0007",
+         "pk_accasoa": "1001AS10000000803FHA",
+         "accsubjname": "内部往来\\内行存款",
+         "pk_currtype": "<NCC会话:currtype>",
+         "amount": "158000.00",
+         "verifydate": "2026-12-30 16:00:00",
+         "groupmode": true,
+         "globalmode": true,
+         "roundtype": "4",
+         "orgroundtype": "4",
+         "priceroundtype": "4",
+         "orgcurrtype": "<NCC会话:currtype>",
+         "groupcurrtype": "<NCC会话:currtype>",
+         "globalcurrtype": "<NCC会话:currtype>",
+         "maxconverr": "0.10000000",
+         "busidate": "2026-12-30 16:00:00",
+         "pk_accountingbook": "ID0021",
+         "prepareddate": "2026-12-30 16:00:00",
+         "detailIndex": "2",
+         "currinfo": "<NCC会话:currtype>",
+         "localcreditamount": "158000.00",
+         "localdebitamount": "0.00",
+         "ass": [
+          {
+           "m_classid": "8c6510dd-3b8a-4cfc-a5c5-323d53c6006f",
+           "m_pk_checktype": "ID0017",
+           "m_checktypecode": "0004",
+           "m_checktypename": "客商",
+           "m_pk_checkvalue": "0001E2100000004DNTGA",
+           "m_checkvaluecode": "GYS2020030037",
+           "m_checkvaluename": "示例建工集团第二分公司"
+          }
+         ],
+         "accsubjcashtype": "0",
+         "cashtype": "2026-12-30"
+        }
+       ]
+      }
+     },
+     "checks": {
+      "blockers": [],
+      "warnings": []
+     },
+     "throttle": null,
+     "preReadQuery": {
+      "kind": "voucherSearch",
+      "bookPk": "ID0021",
+      "period": "2026-12",
+      "explanation": "付示例安装工程有限公司租赁费",
+      "totalDebitCents": 9650345
+     },
+     "verifyPlan": "写前按 期间+摘要+借方合计 回查 NCC（有则阻断）；写后按返回 pk 回读，逐字段核对 期间/凭证号/借贷合计/摘要/分录方向/金额（整数分）/科目 PK",
+     "timeoutMs": 120000,
+     "mode": "dry-run",
+     "status": "dry-run",
+     "sent": false,
+     "banner": "仅预览·未发送",
+     "ownerHint": "本次只预览，不会发送任何请求"
+    }
+   }
+  ]
+ },
+ "/api/v3/gateway/readback-preview": {
+  "banner": "仅预览·未发送",
+  "ownerHint": "本次只预览，不会发送任何请求",
+  "sent": false,
+  "key": "vouchers.writeDraft",
+  "items": [
+   {
+    "label": "DR-NH-202701-001 付示例安装工程有限公司租赁费",
+    "target": "ncc",
+    "action": "voucher.insert",
+    "preRead": {
+     "kind": "voucherSearch",
+     "bookPk": "ID0021",
+     "period": "2026-12",
+     "explanation": "付示例安装工程有限公司租赁费",
+     "totalDebitCents": 9650345
+    },
+    "verifyQuery": {
+     "kind": "voucherByPk",
+     "bookPk": "ID0021",
+     "pk": "<写入响应 pk>"
+    },
+    "resolveQuery": {
+     "kind": "voucherSearch",
+     "bookPk": "ID0021",
+     "period": "2026-12",
+     "explanation": "付示例安装工程有限公司租赁费",
+     "totalDebitCents": 9650345
+    },
+    "rule": "写入超时或空响应 → write_unknown：禁止自动重写，必须先按 resolveQuery 回读确认；确认已写入 → verified，确认未写入 → failed（可重新提交新请求），无法判定 → 保持 write_unknown 转人工"
+   }
+  ],
+  "note": "预览核对内容：只显示将要查询的内容，不会连接外部系统"
+ },
+ "/api/v3/items": {
+  "scope": {
+   "book": "proj_a",
+   "period": null
+  },
+  "total": 0,
+  "items": [],
+  "meta": []
+ },
+ "/api/v3/drafts/improvement": {
+  "days": 30,
+  "saveCount": 171,
+  "editedDrafts": 98,
+  "withChanged": 0,
+  "fields": [],
+  "templates": [],
+  "note": "早期保存日志未记录改动字段，仅统计 2026-12-21 之后带字段差异的保存记录。"
+ },
+ "/api/v3/project-profile/history": {
+  "book": "proj_a",
+  "items": []
+ },
+ "/api/transfer/batches": {
+  "items": [
+   {
+    "id": 5,
+    "status": "done",
+    "csv_path": "<本地路径>",
+    "total_cents": 634210,
+    "item_count": 3,
+    "confirm_text": "10194.52",
+    "message": "暂存完成：成功 3，失败 0（草稿在 OA 草稿箱，请人工审核后提交）",
+    "started_at": "2026-11-10 17:02:51",
+    "finished_at": "2026-11-10 17:04:04",
+    "issue_date": null,
+    "totalText": "10194.52",
+    "okCount": 3,
+    "failedCount": 0
+   },
+   {
+    "id": 4,
+    "status": "done",
+    "csv_path": "<本地路径>",
+    "total_cents": 876285,
+    "item_count": 2,
+    "confirm_text": "14162.96",
+    "message": "暂存完成：成功 2，失败 0（草稿在 OA 草稿箱，请人工审核后提交）",
+    "started_at": "2026-11-10 16:59:11",
+    "finished_at": "2026-11-10 17:00:00",
+    "issue_date": null,
+    "totalText": "14162.96",
+    "okCount": 2,
+    "failedCount": 0
+   },
+   {
+    "id": 3,
+    "status": "done",
+    "csv_path": "<本地路径>",
+    "total_cents": 4468029,
+    "item_count": 3,
+    "confirm_text": "73044.00",
+    "message": "暂存完成：成功 3，失败 0（v2.1.33 簿记修正：按最新结果文件回填草稿号；草稿在 OA 草稿箱，请人工审核后提交）",
+    "started_at": "2026-11-10 16:46:52",
+    "finished_at": "2026-11-10 16:52:48",
+    "issue_date": null,
+    "totalText": "73044.00",
+    "okCount": 3,
+    "failedCount": 0
+   },
+   {
+    "id": 2,
+    "status": "done",
+    "csv_path": "<本地路径>",
+    "total_cents": 1702359,
+    "item_count": 6,
+    "confirm_text": "27705.15",
+    "message": "暂存完成：成功 6，失败 0（v2.1.32 已按 fill.js 结果文件回填草稿号；草稿在 OA 草稿箱，请人工审核后提交）",
+    "started_at": "2026-11-10 16:19:26",
+    "finished_at": "2026-11-10 08:30:54",
+    "issue_date": null,
+    "totalText": "27705.15",
+    "okCount": 6,
+    "failedCount": 0
+   },
+   {
+    "id": 1,
+    "status": "failed",
+    "csv_path": "<本地路径>",
+    "total_cents": 1702359,
+    "item_count": 6,
+    "confirm_text": "27705.15",
+    "message": "重复批次（与批次2内容完全相同），未执行过、未动 OA；草稿已由批次2暂存，请勿再执行",
+    "started_at": "2026-11-10 16:06:15",
+    "finished_at": "2026-11-10 08:30:54",
+    "issue_date": null,
+    "totalText": "27705.15",
+    "okCount": 0,
+    "failedCount": 0
+   }
+  ]
+ },
+ "/api/reserve/batches": {
+  "items": [
+   {
+    "id": 3,
+    "status": "done",
+    "rows_path": "data\\reserve_batch\\batch_20261110103954.json",
+    "total_cents": 2982542,
+    "item_count": 43,
+    "confirm_text": "48691.76",
+    "oa_doc_no": null,
+    "message": "页面已按「业务日期升序 + 摘要取 OA 事由」重填 43 行/示例金额；逐行对账 0 异常、日期逆序 0、关联 43/43、主表总金额一致。未暂存——请核对后自己点暂存/发起",
+    "started_at": "2026-11-10 10:39:54",
+    "finished_at": "2026-11-10 10:42",
+    "totalText": "48691.76"
+   },
+   {
+    "id": 2,
+    "status": "void",
+    "rows_path": "data\\reserve_batch\\batch_20261110102538.json",
+    "total_cents": 2982542,
+    "item_count": 43,
+    "confirm_text": "48691.76",
+    "oa_doc_no": null,
+    "message": "已作废（原状态 done）：填表不等于发起，页面没暂存就等于没发，可重新勾选再填",
+    "started_at": "2026-11-10 10:25:38",
+    "finished_at": "2026-11-10 10:42:21",
+    "totalText": "48691.76"
+   },
+   {
+    "id": 1,
+    "status": "void",
+    "rows_path": "data\\reserve_batch\\batch_20261109221052.json",
+    "total_cents": 23630,
+    "item_count": 1,
+    "confirm_text": "185.00",
+    "oa_doc_no": null,
+    "message": "已作废（原状态 done）：填表不等于发起，页面没暂存就等于没发，可重新勾选再填",
+    "started_at": "2026-11-09 22:11:00",
+    "finished_at": "2026-11-09 22:38:57",
+    "totalText": "185.00"
+   }
+  ]
+ },
+ "/api/transfer/batch/5": {
+  "id": 5,
+  "status": "done",
+  "csv_path": "<本地路径>",
+  "total_cents": 634210,
+  "item_count": 3,
+  "confirm_text": "10194.52",
+  "message": "暂存完成：成功 3，失败 0（草稿在 OA 草稿箱，请人工审核后提交）",
+  "started_at": "2026-11-10 17:02:51",
+  "finished_at": "2026-11-10 17:04:04",
+  "issue_date": null,
+  "totalText": "10194.52",
+  "items": [
+   {
+    "id": 18,
+    "batch_id": 5,
+    "candidate_id": "XCC|XCCLRZBX2026100001|proj_a|6",
+    "project": "proj_a",
+    "project_label": "松岭",
+    "period": "2026-09",
+    "month": "10",
+    "summary": "松岭项目9月差旅平台差旅费",
+    "kind": "差旅",
+    "amount_cents": 233105,
+    "status": "ok",
+    "result_json": "{\"key\":\"松岭-3619.02\",\"fdId\":\"OAID0205\",\"url\":\"http://www.oa.example.com/km/review/km_review_main/kmReviewMain.do?method=edit&fdId=OAID0206\",\"at\":\"2026-11-10 17:04:04\"}",
+    "draft_no": "OAID0207",
+    "oa_doc_id": 686,
+    "voucher_draft_id": null,
+    "detail_json": null,
+    "no_flow": 0,
+    "no_flow_note": null,
+    "amountText": "3619.02"
+   },
+   {
+    "id": 19,
+    "batch_id": 5,
+    "candidate_id": "XCC|XCCLRZBX2026100001|proj_b|7",
+    "project": "proj_b",
+    "project_label": "竹溪",
+    "period": "2026-09",
+    "month": "10",
+    "summary": "竹溪项目9月差旅平台差旅费",
+    "kind": "差旅",
+    "amount_cents": 383347,
+    "status": "ok",
+    "result_json": "{\"key\":\"竹溪-6082.00\",\"fdId\":\"OAID0208\",\"url\":\"http://www.oa.example.com/km/review/km_review_main/kmReviewMain.do?method=edit&fdId=OAID0209\",\"at\":\"2026-11-10 17:04:04\"}",
+    "draft_no": "OAID0210",
+    "oa_doc_id": 687,
+    "voucher_draft_id": null,
+    "detail_json": null,
+    "no_flow": 0,
+    "no_flow_note": null,
+    "amountText": "6082.00"
+   },
+   {
+    "id": 20,
+    "batch_id": 5,
+    "candidate_id": "XCC|XCCLRZBX2026100001|proj_e43|26",
+    "project": "proj_e43",
+    "project_label": "枫林43MW",
+    "period": "2026-09",
+    "month": "10",
+    "summary": "枫林43MW项目9月差旅平台差旅费",
+    "kind": "差旅",
+    "amount_cents": 42448,
+    "status": "ok",
+    "result_json": "{\"key\":\"枫林-493.50\",\"fdId\":\"OAID0211\",\"url\":\"http://www.oa.example.com/km/review/km_review_main/kmReviewMain.do?method=edit&fdId=OAID0212\",\"at\":\"2026-11-10 17:04:04\"}",
+    "draft_no": "OAID0213",
+    "oa_doc_id": 688,
+    "voucher_draft_id": null,
+    "detail_json": null,
+    "no_flow": 0,
+    "no_flow_note": null,
+    "amountText": "493.50"
+   }
+  ]
+ },
+ "/api/reserve/batch/3": {
+  "id": 3,
+  "status": "done",
+  "rows_path": "data\\reserve_batch\\batch_20261110103954.json",
+  "total_cents": 2982542,
+  "item_count": 43,
+  "confirm_text": "48691.76",
+  "oa_doc_no": null,
+  "message": "页面已按「业务日期升序 + 摘要取 OA 事由」重填 43 行/示例金额；逐行对账 0 异常、日期逆序 0、关联 43/43、主表总金额一致。未暂存——请核对后自己点暂存/发起",
+  "started_at": "2026-11-10 10:39:54",
+  "finished_at": "2026-11-10 10:42",
+  "totalText": "48691.76",
+  "meta": null,
+  "items": [
+   {
+    "id": 45,
+    "batch_id": 3,
+    "voucher_id": "V255",
+    "doc_no": "示例单号0252",
+    "fd_id": "OAID0214",
+    "kind": "差旅费用报销",
+    "person": "示例人员0138",
+    "business_date": "2026-08-25",
+    "pay_date": "2026-10-29",
+    "summary": "项目出差",
+    "amount_cents": 47725,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "580.00"
+   },
+   {
+    "id": 46,
+    "batch_id": 3,
+    "voucher_id": "V257",
+    "doc_no": "示例单号0253",
+    "fd_id": "OAID0215",
+    "kind": "车辆费用报销",
+    "person": "示例人员A",
+    "business_date": "2026-09-01",
+    "pay_date": "2026-10-29",
+    "summary": "外部车辆租赁费用",
+    "amount_cents": 381114,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "6045.40"
+   },
+   {
+    "id": 47,
+    "batch_id": 3,
+    "voucher_id": "V257",
+    "doc_no": "示例单号0254",
+    "fd_id": "OAID0216",
+    "kind": "零星费用报销",
+    "person": "示例人员A",
+    "business_date": "2026-09-06",
+    "pay_date": "2026-10-29",
+    "summary": "竹总入厂体检费用",
+    "amount_cents": 18018,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "93.00"
+   },
+   {
+    "id": 48,
+    "batch_id": 3,
+    "voucher_id": "V257",
+    "doc_no": "示例单号0255",
+    "fd_id": "OAID0217",
+    "kind": "零星费用报销",
+    "person": "示例人员A",
+    "business_date": "2026-09-08",
+    "pay_date": "2026-10-29",
+    "summary": "项目新到三人用床上四件套",
+    "amount_cents": 63585,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "840.00"
+   },
+   {
+    "id": 49,
+    "batch_id": 3,
+    "voucher_id": "V256",
+    "doc_no": "ID0048",
+    "fd_id": "OAID0218",
+    "kind": "差旅费用报销",
+    "person": "示例人员0139",
+    "business_date": "2026-09-11",
+    "pay_date": "2026-10-29",
+    "summary": "项目处理对外费用问题",
+    "amount_cents": 47725,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "580.00"
+   },
+   {
+    "id": 50,
+    "batch_id": 3,
+    "voucher_id": "V257",
+    "doc_no": "示例单号0256",
+    "fd_id": "OAID0219",
+    "kind": "零星费用报销",
+    "person": "示例人员A",
+    "business_date": "2026-09-13",
+    "pay_date": "2026-10-29",
+    "summary": "购买A4纸、订书机费用",
+    "amount_cents": 26375,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "230.00"
+   },
+   {
+    "id": 51,
+    "batch_id": 3,
+    "voucher_id": "V259",
+    "doc_no": "ZDFBX(YS)2026090058",
+    "fd_id": "OAID0220",
+    "kind": "招待费用报销",
+    "person": "示例人员A",
+    "business_date": "2026-09-13",
+    "pay_date": "2026-10-30",
+    "summary": "协调用烟",
+    "amount_cents": 53886,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "681.00"
+   },
+   {
+    "id": 52,
+    "batch_id": 3,
+    "voucher_id": "V259",
+    "doc_no": "ZDFBX(YS)2026090060",
+    "fd_id": "OAID0221",
+    "kind": "招待费用报销",
+    "person": "示例人员A",
+    "business_date": "2026-09-13",
+    "pay_date": "2026-10-30",
+    "summary": "协同用烟",
+    "amount_cents": 41625,
+    "status": "ok",
+    "result_json": null,
+    "amountText": "480.00"
+   }
+  ]
+ },
+ "/api/transfer/docs/batch/5": {
+  "id": 5,
+  "csv_path": "<本地路径>",
+  "total_cents": 766080,
+  "item_count": 1,
+  "confirm_text": "12356.32",
+  "issue_date": "2026-12-31",
+  "status": "done",
+  "message": "暂存完成：成功 1，失败 0（草稿在 OA 草稿箱，请人工审核后提交）",
+  "started_at": "2027-01-02 15:52:40",
+  "finished_at": "2027-01-02 15:53:04",
+  "totalText": "12356.32",
+  "items": [
+   {
+    "id": 6,
+    "batch_id": 5,
+    "doc_key": "C:OAID0222",
+    "row_index": 10,
+    "board_key": "proj_a",
+    "payee_name": "松岭11月派遣工工资",
+    "amount_cents": 766080,
+    "summary": "松岭11月派遣工工资",
+    "month": "11",
+    "detail_json": "{\"boardLabel\":\"松岭\",\"kind\":\"工资\"}",
+    "status": "ok",
+    "draft_no": "OAID0223",
+    "result_json": "{\"key\":\"C:OAID0224|10|12356.32\",\"fillKey\":\"松岭-12356.32\",\"fdId\":\"OAID0225\",\"at\":\"2027-01-02 15:53:04\"}",
+    "verify_status": null,
+    "verify_title": null,
+    "verify_at": null,
+    "amountText": "12356.32"
+   }
+  ]
+ },
  "/api/v3/closing-grid": {
   "book": "proj_a",
   "label": "松岭",
@@ -27608,6 +28661,6 @@
     "pass": false
    }
   },
-  "builtAt": "2027-01-02T13:44:06.668Z"
+  "builtAt": "2027-01-02T14:01:58.840Z"
  }
 }

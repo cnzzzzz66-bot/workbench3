@@ -3,11 +3,13 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { demoWrite } = require('./demo_writes');
 
 const HOST = '127.0.0.1';
 const DEFAULT_PORT = 8899;
 const FRONTEND = path.resolve(__dirname, '..', 'frontend');
-const READ_ONLY = '演示环境仅提供只读合成数据，已禁用同步与写入。';
+const READ_ONLY = '本地演示：写入为本地模拟，不会写入任何真实业务系统。';
+const MAX_BODY = 2 * 1024 * 1024;
 const empty = { items: [], total: 0, facets: {}, page: 1, pages: 1 };
 // 与 /api/meta/labels 同形的演示字典：只覆盖演示列表里会渲染到的状态与凭证环节名，
 // 否则前端拿不到字典会把状态码原样显示给用户（如凭证页 KPI 的 invoice / yishui / closed）。
@@ -40,7 +42,7 @@ const demoLabels = {
 
 // 页面会根据 /api/meta/endpoints 限制可用功能。仅列出在本进程内提供的静态响应。
 const api = new Map([
-  ['/api/health', { ok: true, preview: true, externalWrite: { enabled: false } }],
+  ['/api/health', { ok: true, preview: true, simulatedWrite: true, externalWrite: { enabled: true, owner: '本地演示（模拟写入）' } }],
   ['/api/meta/labels', demoLabels],
   ['/api/meta/projects', { items: [{ key: 'demo', label: '演示项目' }], defaultKey: 'demo' }],
   ['/api/meta/fix-hints', { hints: {} }],
@@ -79,6 +81,28 @@ for (const [url, data] of Object.entries(DEMO)) {
     sampleId: hit[1],
   });
 }
+// 演示环境放开写操作（实际由本地模拟器应答，不接触任何真实系统），并说明写入为模拟。
+const labels0 = api.get('/api/meta/labels');
+if (labels0 && labels0.data && labels0.data.ui) {
+  labels0.data.ui = { ...labels0.data.ui, readOnly: false, writeOwner: '本地演示（模拟写入）', readOnlyHint: READ_ONLY };
+}
+// 写动作之后前端会按 ID 跟进读取结果（批次进度、执行记录、原因明细）；未录制样本的按合成结构应答。
+const demoJob = () => ({ id: 1, state: 'done', dept: '演示项目', items: [
+  { name: '零星', dept: '演示项目', state: 'ok', fdId: 'DEMO-FD-001', docs: 2 },
+  { name: '差旅', dept: '演示项目', state: 'ok', fdId: 'DEMO-FD-002', docs: 1 },
+  { name: '招待', dept: '演示项目', state: 'skip', skipReason: '本轮无待汇总子单' },
+  { name: '车辆', dept: '演示项目', state: 'ok', fdId: 'DEMO-FD-003', docs: 1 },
+] });
+const SYNTH_GET = [
+  [/^\/api\/v3\/entrust-pay\/batch\/[^/]+$/, () => ({
+    ok: true, batchId: 1, id: 1, status: 'done', count: 1, totalCents: 100000, totalText: '1,000.00',
+    counts: { total: 1, saved: 1, failed: 0, skipped: 0 },
+    items: [{ status: 'saved', docNo: 'DEMO-0001', amountCents: 100000, summary: '演示委托付款' }],
+  })],
+  [/^\/api\/reimb\/run-all\/[^/]+$/, () => demoJob()],
+  [/^\/api\/closing\/exec\/runs\/[^/]+$/, () => ({ id: 1, state: 'done', steps: [], note: '演示环境：模拟执行完成' })],
+  [/^\/api\/v3\/reasons\/[^/]+\/items$/, () => ({ items: [], total: 0, facets: {}, page: 1, pages: 1 })],
+];
 api.set('/api/meta/endpoints', { items: ['/api/meta/endpoints', ...api.keys()].map(url => 'GET ' + url) });
 
 const types = {
@@ -95,11 +119,28 @@ function assetAllowed(url) {
 }
 
 function demoHtml(html) {
-  return html.replace('<title>', '<title>只读演示 · ').replace('</head>', `<style>
+  return html.replace('<title>', '<title>本地演示 · ').replace('</head>', `<style>
     .dev-banner { background: var(--wb-warn-bg); color: var(--wb-warn); font-weight: 600;
       text-align: center; line-height: 20px; padding: 7px 8px; border-bottom: 1px solid var(--wb-warn-line); }
     #app .wb-shell { height: calc(100vh - 35px); }
-  </style></head>`).replace('<body>', '<body><div class="dev-banner" role="note">本地只读演示 · 数据为合成演示数据 · 未连接业务系统</div>');
+  </style></head>`).replace('<body>', '<body><div class="dev-banner" role="note">本地演示 · 合成演示数据 · 写入为本地模拟，不连接业务系统</div>');
+}
+
+function readJson(req) {
+  return new Promise(resolve => {
+    const chunks = []; let size = 0; let bad = false;
+    req.on('data', c => { size += c.length; if (size > MAX_BODY) bad = true; else chunks.push(c); });
+    req.on('end', () => {
+      if (bad) return resolve(null);
+      const text = Buffer.concat(chunks).toString('utf8').trim();
+      if (!text) return resolve({});
+      try {
+        const v = JSON.parse(text);
+        resolve(v && typeof v === 'object' ? v : {});
+      } catch (_) { resolve(null); }
+    });
+    req.on('error', () => resolve(null));
+  });
 }
 
 function handle(req, res) {
@@ -120,12 +161,26 @@ function handle(req, res) {
   if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== 'http://' + host)) {
     return deny(403, '请使用本地预览地址');
   }
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    headers.Allow = 'GET, HEAD';
-    return deny(405, READ_ONLY);
-  }
   // 仅按原始路径精确匹配。拒绝编码路径和目录跳转，不把未知接口代理到其他服务。
   const raw = req.url.split('?', 1)[0];
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    // 写入 / 同步 / 动态提交：全部由本地模拟器应答，不访问网络也不写业务文件；只接受 /api/ 路径。
+    if (req.method === 'OPTIONS') {
+      headers.Allow = 'GET, HEAD, POST, PUT, PATCH, DELETE';
+      return deny(405, '本地演示不支持 OPTIONS');
+    }
+    if (!/^\/api\//.test(raw)) return deny(404, '本地演示未提供此资源');
+    return readJson(req).then(body => {
+      if (body === null) return deny(400, '请求体不是合法 JSON 或超过 2MB');
+      let data = demoWrite(req.method, raw, body);
+      // 月结流程的每个写动作都会把返回值当作新的流程视图；用流程夹具兜底，避免视图被模拟结果冲掉。
+      if (/^\/api\/closing\/flow\/(?:generate|cancel|refresh|transfer|complete|unlock)$/.test(raw)) {
+        const flow = api.get('/api/closing/flow');
+        if (flow && flow.data) data = { ...flow.data, ...data, generated: [], voucherNo: null };
+      }
+      return json(200, { ok: true, data });
+    });
+  }
   const url = raw === '/' ? '/index.html' : raw;
   if (api.has(url)) return json(200, api.get(url));
   for (const d of DETAIL) {
@@ -135,6 +190,9 @@ function handle(req, res) {
     const body = id === d.sampleId ? d.body
       : d.body.replace(new RegExp('"(id|oaId|oa_id|docId|voucherId|invoiceId)":' + d.sampleId + '(?=[,}])', 'g'), '"$1":' + id);
     return send(200, 'application/json; charset=utf-8', body);
+  }
+  for (const [re, make] of SYNTH_GET) {
+    if (re.test(url)) return json(200, { ok: true, data: make(url) });
   }
   if (!assetAllowed(url)) return deny(404, '本地演示未提供此资源');
   const file = path.join(FRONTEND, url.slice(1));
