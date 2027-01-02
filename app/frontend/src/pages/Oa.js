@@ -232,7 +232,7 @@ const docViewColumns = () => {
   const cols = (app.labels && app.labels.oaLayout && app.labels.oaLayout.documentColumns) || [];
   return [
     { ...col.title('title', '单据', ['title'], ['docNo', 'doc_no']), get: r => (r && (r.cleanTitle || r.title)) || '' },
-    ...cols.map(c => (c.type === 'money' ? col.money(c.key, c.label, [c.key])
+    ...cols.map(c => (c.type === 'money' ? col.money(c.key, c.label, [c.key], { cls: 'wb-col-amt' })
       : c.type === 'date' ? col.date(c.key, c.label, [c.key])
         : col.text(c.key, c.label, [c.key], { max: 36 }))),
   ];
@@ -259,12 +259,13 @@ const typeListColumns = pt => {
     ...lead,
     ...defs.map(c => ({
       key: 'lf_' + c.key, label: c.label, type: c.type === 'money' ? 'money' : 'text',
+      cls: c.type === 'money' ? 'wb-col-amt' : null,
       get: r => (r && r.listFields ? r.listFields[c.key] : null),
       fields: ['listFields.' + c.key], max: c.max || 24,
     })),
-    col.money('amountCents', '金额', ['amountCents', 'amount_cents']),
-    { ...col.steps() },
-    { ...col.badge('status', '状态', 'status', ['status', 'processing_status'], { labelOf: r => r.statusLabel || null }) },
+    col.money('amountCents', '金额', ['amountCents', 'amount_cents'], { cls: 'wb-col-amt' }),
+    { ...col.steps(), cls: 'wb-col-steps' },
+    { ...col.badge('status', '状态', 'status', ['status', 'processing_status'], { labelOf: r => r.statusLabel || null }), cls: 'wb-col-status' },
   ];
   if (printableTypes().includes(pt)) cols.push(printCol);
   return cols;
